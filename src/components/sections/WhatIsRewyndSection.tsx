@@ -1,7 +1,7 @@
 import GlassCard from "@/components/ui/GlassCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { Database, SlidersHorizontal, ArrowRightLeft } from "lucide-react";
+import MarketDiagram from "@/components/ui/MarketDiagram";
 
 export default function WhatIsRewyndSection() {
   return (
@@ -23,9 +23,7 @@ export default function WhatIsRewyndSection() {
               variant="featured"
               className="p-10 h-full"
             >
-              <div className="w-12 h-12 rounded-xl bg-[#00ff88]/[0.08] border border-[#00ff88]/10 flex items-center justify-center mb-6 text-[#00ff88]">
-                <Database className="w-5 h-5" />
-              </div>
+              <MarketDiagram kind="origin" className="w-20 mb-5 text-accent-green" />
               <h3 className="text-white font-bold text-xl mb-3 tracking-tight">
                 A shared starting point
               </h3>
@@ -47,10 +45,8 @@ export default function WhatIsRewyndSection() {
           <div className="grid grid-rows-2 gap-6">
             <Reveal delay={200}>
               <GlassCard accentColor="cyan" className="p-8 h-full">
-                <div className="flex items-start gap-5">
-                  <div className="w-11 h-11 rounded-xl bg-[#00f5d4]/[0.08] border border-[#00f5d4]/10 flex items-center justify-center shrink-0 text-[#00f5d4]">
-                    <SlidersHorizontal className="w-5 h-5" />
-                  </div>
+                <div className="flex max-sm:flex-col items-start gap-5">
+                  <MarketDiagram kind="news" className="shrink-0 w-14 text-accent-cyan" />
                   <div>
                     <h3 className="text-white font-bold text-base mb-2 tracking-tight">
                       News changes the path
@@ -67,10 +63,8 @@ export default function WhatIsRewyndSection() {
 
             <Reveal delay={300}>
               <GlassCard accentColor="pink" className="p-8 h-full">
-                <div className="flex items-start gap-5">
-                  <div className="w-11 h-11 rounded-xl bg-[#ff69b4]/[0.08] border border-[#ff69b4]/10 flex items-center justify-center shrink-0 text-[#ff69b4]">
-                    <ArrowRightLeft className="w-5 h-5" />
-                  </div>
+                <div className="flex max-sm:flex-col items-start gap-5">
+                  <MarketDiagram kind="position" className="shrink-0 w-14 text-accent-pink" />
                   <div>
                     <h3 className="text-white font-bold text-base mb-2 tracking-tight">
                       Positions and settlement

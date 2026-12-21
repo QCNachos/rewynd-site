@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { F, N, create, advance, order, openProfit, quoteAt } from "../public/training/market.mjs";
-import { specs } from "../public/training/scenarios.mjs";
+import { demoPace, specs } from "../public/training/scenarios.mjs";
 
 for (const spec of specs) {
   test(`${spec.id}: outcomes stay hidden until the release and all 25 paths settle`, () => {
@@ -61,4 +61,14 @@ test("long, flip and automatic close use the displayed quotes and settle only on
     run.marks.map((m) => m.side),
     [1, 0, -1, 0],
   );
+});
+
+test("preview speeds describe the market time per second of demo playback", () => {
+  assert.deepEqual(
+    Object.fromEntries(specs.map((spec) => [spec.id, demoPace(spec)])),
+    { spx: "3m 20s", btc: "1h 20m", nvda: "3h", wti: "16h", mars: "3.6 days" },
+  );
+  const mars = specs.find((spec) => spec.id === "mars");
+  assert.equal(mars.duration, "180 days");
+  assert.equal(mars.minutes / 1440, 180);
 });

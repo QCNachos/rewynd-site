@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Play the trading demo | Rewynd</title>
+    <title>Trade demo | Rewynd</title>
     <meta
       name="description"
       content="Trade five fictional markets with virtual funds, follow breaking news and compare how 25 parallel markets settled."
@@ -23,54 +23,35 @@
         >
         <nav aria-label="Choose a simulation">
           <button id="spx">
-            <svg viewBox="0 0 20 20" fill="none" stroke="#4df3ae" stroke-width="1.5">
-              <path d="M1 15L7 9L11 12L18 4M12 4H18V10" /></svg
-            >SPX<small>90 min</small>
+            <svg aria-hidden="true"><use href="/training/marks.svg#spx" /></svg>
+            SPX
           </button>
           <button id="btc">
-            <svg viewBox="0 0 20 20">
-              <circle fill="#ffad42" cx="10" cy="10" r="10" />
-              <text
-                x="10"
-                y="15"
-                text-anchor="middle"
-                transform="rotate(13 10 10)"
-                font-size="14"
-                fill="#111"
-                font-weight="bold"
-              >
-                ₿
-              </text></svg
-            >BTC<small>48 h</small>
+            <svg aria-hidden="true"><use href="/training/marks.svg#btc" /></svg>
+            BTC
           </button>
           <button id="nvda">
-            <svg viewBox="0 0 20 20" fill="none" stroke="#acf66e" stroke-width="1.6">
-              <rect x="4" y="4" width="12" height="12" rx="2" />
-              <path d="M7 1v3m6-3v3M7 16v3m6-3v3M1 7h3m-3 6h3m12-6h3m-3 6h3" />
-              <path fill="#acf66e" d="M8 8h4v4H8z" /></svg
-            >NVDA<small>5 d</small>
+            <svg aria-hidden="true"><use href="/training/marks.svg#nvda" /></svg>
+            NVDA
           </button>
           <button id="wti">
-            <svg viewBox="0 0 24 24" fill="#bdaafc">
-              <path d="M12 1C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-14" />
-              <path d="M8 15q0 4 4 4" fill="none" stroke="#231b3b" stroke-width="1.7" /></svg
-            >WTI<small>30 d</small>
+            <svg aria-hidden="true"><use href="/training/marks.svg#wti" /></svg>
+            WTI
           </button>
           <button id="mars">
-            <svg viewBox="0 0 20 20">
-              <circle cx="10" cy="10" r="8.5" fill="#ff9164" />
-              <path d="M3 10q5-4 10-1l4-2-5 5-5-1zM7 16l4-2 4 1-4 3z" fill="#be5344" /></svg
-            >Mars<small>180 sols</small>
+            <svg aria-hidden="true"><use href="/training/marks.svg#mars" /></svg>
+            Mars
           </button>
         </nav>
       </header>
-      <noscript>Enable JavaScript to play the demo, or <a href="/">return to Rewynd</a>.</noscript>
+      <noscript>Enable JavaScript to trade in the demo, or <a href="/">return to Rewynd</a>.</noscript>
       <div id="lobby">
         <div id="brief">
           <div class="intro">
             <div class="eyebrow" id="market"></div>
             <h2 id="introTitle" tabindex="-1"></h2>
             <p id="explain"></p>
+            <p id="pace">Demo speed <span></span></p>
           </div>
           <svg id="dial" viewBox="0 0 400 400" aria-hidden="true"></svg>
         </div>
@@ -115,7 +96,6 @@
         <div id="wire" role="status">
           <span></span>
           <p></p>
-          <i id="progress"></i>
         </div>
 
         <div class="totals">

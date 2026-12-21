@@ -1,6 +1,6 @@
 // Read only the example paths at build time. The game and its randomized
 // outcomes stay on /play. No trade, wallet or API data feeds this preview.
-import { specs } from "../../public/training/scenarios.mjs";
+import { demoPace, specs } from "../../public/training/scenarios.mjs";
 
 const listings = [
   { id: "spx", ticker: "SPX", name: "S&P 500", question: "How will stocks react to the Fed’s next move?" },
@@ -19,7 +19,7 @@ export const demoMarkets = listings.map((listing) => {
     return targets;
   });
 
-  return { ...listing, duration: spec.duration, history: spec.history, paths };
+  return { ...listing, pace: demoPace(spec), history: spec.history, paths };
 });
 
 export type DemoMarket = (typeof demoMarkets)[number];
