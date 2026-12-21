@@ -1,0 +1,142 @@
+// Sample indices [0, F] show the shared history. Trades run from F to N.
+export const F = 60,
+  N = 240,
+  amount = 1000;
+export function value(line, t) {
+  const i = Math.floor(t);
+  return line[i] + ((line[i + 1] ?? line[i]) - line[i]) * (t - i);
+}
+const random = () => Math.random(),
+  jitter = () => random() - 0.5;
+export const empty = () => ({ side: 0, realized: 0, count: 0 });
+// Interpolate between story beats with random variation that converges on each target.
+function segment(p, targets, count, vol) {
+  for (const b of targets) {
+    let x = p.at(-1);
+    for (let n = count; n > 0; n--) {
+      x += (b - x) / n + jitter() * vol * Math.sqrt(1 - 1 / n);
+      p.push(n === 1 ? b : x);
+    }
+  }
+}
+function bridge(p, targets, end, vol) {
+  const start = p.length - 1;
+  targets.forEach((v, k) => {
+    const target = start + Math.round(((end - start) * (k + 1)) / targets.length);
+    segment(p, [v], target - p.length + 1, vol);
+  });
+}
+export function create(s) {
+  const span = s.hi - s.lo,
+    common = [s.history[0]];
+  segment(common, s.history.slice(1), 6, span * 0.032);
+  const times =
+    s.symbol === "NVDA"
+      ? [120, 152 + Math.floor(6 * random()), 219 + Math.floor(5 * random())]
+      : s.scheduled
+        ? [120, 180, 212]
+        : [
+            F + 42 + Math.floor(31 * random()),
+            F + 96 + Math.floor(random() * 19),
+            F + 142 + Math.floor(random() * 14),
+          ];
+  const lines = Array.from({ length: 25 }, () => {
+    const p = common.slice(),
+      targets = [];
+    let v = 0;
+    for (let n = 0; n < 6; n++) {
+      v = 0.68 * v + jitter() * span * 0.075;
+      targets.push(v - (s.symbol === "BTC" ? 0.13 * (n + 1) : 0));
+    }
+    bridge(p, targets, times[0], span * 0.026);
+    return p;
+  });
+  return {
+    s,
+    lines,
+    times,
+    ids: [0, 1, 2],
+    me: null,
+    reveal: 0,
+    pos: F,
+    running: false,
+    done: false,
+    releases: null,
+    trade: empty(),
+    marks: [],
+    selected: -1,
+  };
+}
+// Only the shared history and independent pre-event noise exist before the release.
+function announce(state) {
+  const { s, lines, ids } = state,
+    span = s.hi - s.lo;
+  const deck = Array.from({ length: lines.length }, (_, i) => i % s.cases.length);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  // Give the three on-screen instances distinct headlines. Other draws can share
+  // the same headline and have different guidance, follow-up news and returns.
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(s.cases[deck[id]][0])) {
+      const j = deck.findIndex((k, n) => !ids.includes(n) && !seen.has(s.cases[k][0]));
+      [deck[id], deck[j]] = [deck[j], deck[id]];
+    }
+    seen.add(s.cases[deck[id]][0]);
+  }
+  state.releases = deck.map((i) => s.cases[i]);
+  lines.forEach((p, i) => {
+    const scale = 1 + jitter() * 0.17,
+      base = p[state.times[0]];
+    const targets = state.releases[i][4].map(
+      (v, k) => v * scale + span * 0.037 * jitter() + base * 0.55 * (1 - k / 12),
+    );
+    [...state.times.slice(1), N].forEach((end, n) => {
+      const z = targets.slice(n * 4, n * 4 + 4);
+      if (n === 0 && s.symbol !== "WTI" && s.symbol !== "H₂O") {
+        segment(p, [z.shift()], 3, span * 0.022);
+      }
+      bridge(p, z, end, span * 0.029);
+    });
+  });
+}
+
+const fixed = (v) => Math.round(v * 100) / 100;
+
+export function quoteAt(state, id) {
+  return fixed(state.s.base * (1 + value(state.lines[id], state.pos) / 100));
+}
+
+export function openProfit(state) {
+  const { side, entry } = state.trade;
+  return side ? fixed(amount * side * (quoteAt(state, state.me) / entry - 1)) : 0;
+}
+
+// One fixed-size virtual position per instance. Flips close then re-enter at the same tick.
+export function order(state, side) {
+  const t = state.trade;
+  if (state.me === null || state.done || (side && t.side) || (!side && !t.side)) return false;
+  if (side) {
+    Object.assign(t, { entry: quoteAt(state, state.me), side, count: t.count + 1, at: state.pos });
+  } else {
+    t.realized = fixed(t.realized + openProfit(state));
+    t.side = 0;
+  }
+  state.marks.push({ t: state.pos, side });
+  return true;
+}
+
+export function advance(state, elapsedMs) {
+  if (!state.running || state.done) return;
+  state.pos = Math.min(N, state.pos + (elapsedMs * (N - F)) / (1000 * state.s.seconds));
+  // Avoid drifting just below a scheduled release after fractional animation frames.
+  if (Math.abs(state.pos - Math.round(state.pos)) < 1e-7) state.pos = Math.round(state.pos);
+  if (!state.releases && state.pos >= state.times[0]) announce(state);
+  if (state.pos === N) {
+    if (state.trade.side) order(state, 0);
+    state.running = false;
+    state.done = true;
+  }
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Play the trading demo | Rewynd</title>
+    <meta
+      name="description"
+      content="Trade five fictional markets with virtual funds, follow breaking news and compare how 25 parallel markets settled."
+    />
+    <link rel="icon" href="/favicon-32.png" />
+    <link rel="stylesheet" href="/training/game.css" />
+    <script type="module" src="/training/game.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/" aria-label="Rewynd home" class="brand"
+          ><svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.9">
+            <path d="M8 4H19A6.5 6.5 0 0 1 19 17H15L24 24M5 24V11H17" />
+            <path d="M8 0L0 4L8 8Z" fill="currentColor" stroke="none" /></svg
+          >REWYND<span>Practice mode</span></a
+        >
+        <nav aria-label="Choose a simulation">
+          <button id="spx">
+            <svg viewBox="0 0 20 20" fill="none" stroke="#4df3ae" stroke-width="1.5">
+              <path d="M1 15L7 9L11 12L18 4M12 4H18V10" /></svg
+            >SPX<small>90 min</small>
+          </button>
+          <button id="btc">
+            <svg viewBox="0 0 20 20">
+              <circle fill="#ffad42" cx="10" cy="10" r="10" />
+              <text
+                x="10"
+                y="15"
+                text-anchor="middle"
+                transform="rotate(13 10 10)"
+                font-size="14"
+                fill="#111"
+                font-weight="bold"
+              >
+                ₿
+              </text></svg
+            >BTC<small>48 h</small>
+          </button>
+          <button id="nvda">
+            <svg viewBox="0 0 20 20" fill="none" stroke="#acf66e" stroke-width="1.6">
+              <rect x="4" y="4" width="12" height="12" rx="2" />
+              <path d="M7 1v3m6-3v3M7 16v3m6-3v3M1 7h3m-3 6h3m12-6h3m-3 6h3" />
+              <path fill="#acf66e" d="M8 8h4v4H8z" /></svg
+            >NVDA<small>5 d</small>
+          </button>
+          <button id="wti">
+            <svg viewBox="0 0 24 24" fill="#bdaafc">
+              <path d="M12 1C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-14" />
+              <path d="M8 15q0 4 4 4" fill="none" stroke="#231b3b" stroke-width="1.7" /></svg
+            >WTI<small>30 d</small>
+          </button>
+          <button id="mars">
+            <svg viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="8.5" fill="#ff9164" />
+              <path d="M3 10q5-4 10-1l4-2-5 5-5-1zM7 16l4-2 4 1-4 3z" fill="#be5344" /></svg
+            >Mars<small>180 sols</small>
+          </button>
+        </nav>
+      </header>
+      <noscript>Enable JavaScript to play the demo, or <a href="/">return to Rewynd</a>.</noscript>
+      <div id="lobby">
+        <div id="brief">
+          <div class="intro">
+            <div class="eyebrow" id="market"></div>
+            <h2 id="introTitle" tabindex="-1"></h2>
+            <p id="explain"></p>
+          </div>
+          <svg id="dial" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        </div>
+        <div class="choose">
+          <b>Choose an instance</b
+          ><span>Trade $1,000 in virtual funds. Compare all 25 outcomes at the close.</span>
+        </div>
+        <div id="choices"></div>
+      </div>
+      <section id="session" hidden>
+        <div class="heading">
+          <div>
+            <h1 tabindex="-1"></h1>
+            <p class="sub"></p>
+          </div>
+          <div class="tools">
+            <div class="time"><span id="status"></span><span id="clock"></span></div>
+            <button id="play" aria-label="Pause"></button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <div class="plot">
+            <canvas role="img"></canvas>
+            <div id="events" role="group" aria-label="News history"></div>
+          </div>
+          <div id="trade">
+            <div>
+              <div class="micro" id="current"></div>
+              <div id="quote"></div>
+              <div id="change"></div>
+            </div>
+            <div id="book">
+              <div>Virtual order <b>$1,000</b></div>
+              <div>Position <b id="pos"></b></div>
+              <div>Entry price <b id="entry"></b></div>
+              <div>Total P&amp;L <b id="pl"></b></div>
+            </div>
+            <div class="orders"></div>
+          </div>
+          <div id="tickets"></div>
+        </div>
+        <div id="wire" role="status">
+          <span></span>
+          <p></p>
+          <i id="progress"></i>
+        </div>
+
+        <div class="totals">
+          <div id="tips" class="micro"></div>
+          <div class="controls">
+            <button id="all">All 25 instances</button>
+            <button id="hold">
+              <svg viewBox="0 0 24 20" fill="currentColor">
+                <path d="M12 2L1 10L12 18V2M23 2L12 10L23 18V2" /></svg
+              ><span>Hold to Rewynd</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span>Practice only · Scripted scenarios · Simulated fills · No real funds</span>
+        <div class="links">
+          <a href="/">Back to Rewynd</a><a href="/#waitlist">Join waitlist ↗</a>
+        </div>
+      </footer>
+    </main>
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <div class="dialogtop">
+        <div>
+          <b id="panelTitle"></b>
+          <p id="caption"></p>
+        </div>
+        <button id="back" class="again">Back</button>
+      </div>
+      <table></table>
+    </dialog>
+  </body>
+</html>

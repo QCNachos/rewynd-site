@@ -1,5 +1,4 @@
-"use client";
-
+import { ArrowUpRight, Play } from "lucide-react";
 import GradientButton from "@/components/ui/GradientButton";
 
 export default function HeroSection() {
@@ -31,72 +30,63 @@ export default function HeroSection() {
             Launch markets. Trade markets. Settle outcomes onchain.
           </p>
 
-          <div className="flex gap-5 justify-center lg:justify-start items-center flex-wrap animate-fade-up-delay-2">
-            <GradientButton variant="primary" size="lg" href="#waitlist">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center flex-wrap animate-fade-up-delay-2">
+            <GradientButton variant="primary" size="lg" href="/play" className="gap-2">
+              <Play aria-hidden="true" size={16} fill="currentColor" />
+              Play demo
+            </GradientButton>
+            <GradientButton variant="secondary" size="lg" href="#waitlist">
               Join Waitlist
             </GradientButton>
-            <GradientButton variant="secondary" size="lg" href="#contact">
+            <a href="#contact" className="hidden sm:inline-flex px-2 py-3 text-sm text-white/65 hover:text-white">
               Contact
-            </GradientButton>
+            </a>
           </div>
 
-          <p className="mt-8 text-xs text-white/25 font-mono tracking-wide animate-fade-up-delay-3">
-            Trading-first. Token-like markets. Solana-native execution.
+          <p className="mt-6 text-xs text-white/60 font-mono tracking-wide animate-fade-up-delay-3">
+            Practice with virtual funds. No wallet required.
           </p>
         </div>
 
         <div className="hidden lg:block animate-fade-up-delay-3">
-          <HeroArtifact />
+          <DemoMarkets />
         </div>
       </div>
     </section>
   );
 }
 
-function HeroArtifact() {
+const demoMarkets = [
+  { id: "spx", name: "S&P 500 · Fed decision", duration: "90 min" },
+  { id: "btc", name: "Bitcoin · Satoshi wallet", duration: "48 hours" },
+  { id: "nvda", name: "NVIDIA · Earnings", duration: "5 days" },
+  { id: "wti", name: "Crude oil · Hormuz", duration: "30 days" },
+  { id: "mars", name: "Mars · Water supply", duration: "180 sols" },
+];
+
+function DemoMarkets() {
   return (
-    <div className="rounded-2xl bg-[rgba(8,9,11,0.9)] border border-white/[0.06] overflow-hidden backdrop-blur-xl shadow-[0_0_80px_rgba(0,255,136,0.04)]">
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/[0.04]">
-        <div className="w-2 h-2 rounded-full bg-[#00ff88]/50" />
-        <div className="w-2 h-2 rounded-full bg-[#ffb800]/40" />
-        <div className="w-2 h-2 rounded-full bg-white/10" />
-        <span className="text-white/15 text-[0.6rem] font-mono ml-auto">
-          rewynd · SOL
-        </span>
-      </div>
-
-      <div className="px-4 py-3 border-b border-white/[0.04] font-mono text-[0.65rem]">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-[#00ff88]/60">MARKET</span>
-          <span className="text-white/20">BTC-USD-SYN-7a3f</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[#00f5d4]/50">STATUS</span>
-          <span className="inline-flex items-center gap-1.5 text-[#00ff88]/70">
-            <span className="w-1 h-1 rounded-full bg-[#00ff88] animate-pulse" />
-            LIVE
-          </span>
-        </div>
-      </div>
-
-      <div className="px-4 py-3 space-y-2 font-mono text-[0.62rem]">
-        {[
-          { time: "14:32:08", event: "Mark: baseline + flow reprice", color: "#00ff88" },
-          { time: "14:32:09", event: "Vault: collateral OK · SOL", color: "#00f5d4" },
-          { time: "14:32:11", event: "OI +12.3% · long/short skew", color: "#ffb800" },
-          { time: "14:32:14", event: "Scenario: liquidity taper", color: "#ff69b4" },
-          { time: "14:32:16", event: "Print: last trade 0.0042", color: "#ff00ff" },
-        ].map((log) => (
-          <div key={log.time} className="flex gap-3 items-start">
-            <span className="text-white/15 shrink-0">{log.time}</span>
-            <span style={{ color: `${log.color}99` }}>{log.event}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="px-4 py-2.5 border-t border-white/[0.04] font-mono text-[0.6rem] text-white/15">
-        <span className="text-[#00ff88]/30">$</span> settle onchain at window end
-      </div>
-    </div>
+    <aside aria-label="Choose a demo market" className="glass-card overflow-hidden shadow-[0_0_80px_rgba(0,255,136,0.05)]">
+      <h2 className="px-5 pt-5 text-xs font-mono uppercase tracking-[0.16em] text-accent-green">
+        Choose a demo market
+      </h2>
+      <svg aria-hidden="true" viewBox="0 0 300 96" fill="none" strokeWidth="1.8" strokeLinejoin="round" className="mx-5 my-3">
+        <path d="M0 16H300M0 48H300M0 80H300" stroke="white" strokeOpacity=".12" strokeDasharray="1 5" />
+        <path d="M0 66L9 60 16 62 27 50 38 54 46 48 53 54 67 39 82 43 92 35 102 48 112 43 119 47" stroke="#c7d7de" />
+        <g className="demo-paths">
+          <path pathLength="1" d="M119 47L128 36 140 39 149 21 161 27 177 19 186 26 195 18 211 31 227 22 233 28 256 10 267 16 284 6 300 11" stroke="#00ff88" />
+          <path pathLength="1" d="M119 47L132 53 148 44 163 54 178 40 187 47 207 39 221 53 232 48 247 62 263 50 272 54 287 45 300 47" stroke="#85dfff" />
+          <path pathLength="1" d="M119 47L133 42 145 57 155 51 170 65 180 60 199 76 211 70 220 75 238 66 250 80 268 72 284 87 300 81" stroke="#c6a8ff" />
+        </g>
+        <circle cx="119" cy="47" r="3.5" fill="white" />
+      </svg>
+      {demoMarkets.map(({ id, name, duration }) => (
+        <a key={id} href={`/play#${id}`} className="flex items-center gap-3 border-t border-white/10 px-5 py-4 text-sm text-white/85 hover:text-accent-green hover:bg-accent-green/5 focus-visible:outline-offset-[-3px]">
+          {name}
+          <span className="ml-auto font-mono text-xs text-white/60">{duration}</span>
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      ))}
+    </aside>
   );
 }
