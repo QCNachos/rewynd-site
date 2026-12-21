@@ -46,7 +46,7 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out ${
+      className={`motion-reduce:transition-none motion-reduce:transform-none motion-reduce:opacity-100 transition-all duration-700 ease-out ${
         visible
           ? "opacity-100 translate-y-0 translate-x-0"
           : `opacity-0 ${transforms[direction]}`

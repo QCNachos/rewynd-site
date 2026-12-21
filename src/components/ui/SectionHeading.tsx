@@ -18,7 +18,7 @@ export default function SectionHeading({
   const isCenter = align === "center";
 
   return (
-    <div className={`mb-16 ${isCenter ? "text-center" : "text-left max-w-[700px]"}`}>
+    <div className={`mb-10 ${isCenter ? "text-center" : "text-left max-w-[700px]"}`}>
       {label && (
         <span className="inline-block text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[#00ff88]/70 mb-4 font-mono">
           {label}
@@ -33,7 +33,7 @@ export default function SectionHeading({
         )}
       </h2>
       {description && (
-        <p className={`text-[clamp(1rem,1.4vw,1.1rem)] text-white/45 leading-relaxed ${isCenter ? "max-w-[600px] mx-auto" : "max-w-[550px]"}`}>
+        <p className={`text-[clamp(1rem,1.4vw,1.1rem)] text-white/65 leading-relaxed ${isCenter ? "max-w-[600px] mx-auto" : "max-w-[550px]"}`}>
           {description}
         </p>
       )}

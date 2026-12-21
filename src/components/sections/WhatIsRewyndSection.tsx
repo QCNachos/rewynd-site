@@ -6,12 +6,13 @@ import { Database, SlidersHorizontal, ArrowRightLeft } from "lucide-react";
 export default function WhatIsRewyndSection() {
   return (
     <section id="protocol" className="px-[5vw] py-[10vh] z-[1] relative">
-      <div className="max-w-[1100px] mx-auto">
+      <div id="how" className="max-w-[1100px] mx-auto">
         <Reveal>
           <SectionHeading
-            title="Structure, scenarios, and flow"
-            titleAccent="under every tape"
-            description="Markets start from historical baseline, run under explicit rules, and update from live trading, so the surface feels like a normal crypto market while the engine stays synthetic."
+            label="02 / Technology"
+            title="How one market becomes"
+            titleAccent="many worlds"
+            description="The demo starts 25 versions of a market at the same price. You trade one version as news arrives. At the close, you can compare every path."
           />
         </Reveal>
 
@@ -26,12 +27,19 @@ export default function WhatIsRewyndSection() {
                 <Database className="w-5 h-5" />
               </div>
               <h3 className="text-white font-bold text-xl mb-3 tracking-tight">
-                Historical structure
+                A shared starting point
               </h3>
-              <p className="text-white/45 text-sm leading-[1.8]">
-                Markets initialize from real historical patterns so the opening
-                dynamics and baseline path respect how the asset actually
-                behaved; then trading and scenarios take over.
+              <p className="text-white/65 text-sm leading-[1.8]">
+                A market can start with a historical pattern or an imagined
+                economy. In the Mars demo, one mine supplies half the
+                settlement’s water. Every timeline begins when the mine
+                goes silent.
+              </p>
+              <p className="mt-6 pt-5 border-t border-white/10 text-sm text-white/65 leading-relaxed">
+                <span className="font-semibold text-white">Exchange in development.</span>{" "}
+                We’re building a decentralized exchange where orders can
+                move prices and real funds settle on Solana. The browser demo
+                uses scripted events, simulated fills and virtual funds.
               </p>
             </GlassCard>
           </Reveal>
@@ -45,12 +53,12 @@ export default function WhatIsRewyndSection() {
                   </div>
                   <div>
                     <h3 className="text-white font-bold text-base mb-2 tracking-tight">
-                      Scenario inputs & volatility
+                      News changes the path
                     </h3>
-                    <p className="text-white/40 text-sm leading-[1.7]">
-                      Rules, events, constraints, and volatility knobs shape how
-                      far price can drift from the baseline while the window is
-                      open.
+                    <p className="text-white/65 text-sm leading-[1.7]">
+                      The Fed announces rates at a known time. A wallet
+                      transfer can surprise you. The demo varies the timing
+                      of unscheduled news and the price reaction.
                     </p>
                   </div>
                 </div>
@@ -65,12 +73,12 @@ export default function WhatIsRewyndSection() {
                   </div>
                   <div>
                     <h3 className="text-white font-bold text-base mb-2 tracking-tight">
-                      Live trader flow
+                      Positions and settlement
                     </h3>
-                    <p className="text-white/40 text-sm leading-[1.7]">
-                      Orders, positions, and two-way flow feed back into the
-                      synthetic price path alongside the scripted inputs and the
-                      same actions you expect from a token-like market.
+                    <p className="text-white/65 text-sm leading-[1.7]">
+                      Open, close or reverse a position. The demo closes
+                      any remaining trade at the final quote and shows your
+                      simulated profit or loss.
                     </p>
                   </div>
                 </div>
