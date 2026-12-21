@@ -148,3 +148,15 @@ body {
   animation: fadeUp 0.8s ease-out 0.4s forwards;
   opacity: 0;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-paths path {
+    stroke-dasharray: 1;
+    animation: draw-outcomes 1.6s ease-out 0.6s backwards;
+  }
+
+  @keyframes draw-outcomes {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}
