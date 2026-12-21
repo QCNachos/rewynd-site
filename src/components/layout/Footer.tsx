@@ -5,14 +5,13 @@ import Image from "next/image";
 const footerLinks = {
   protocol: [
     { label: "Markets", href: "#markets" },
-    { label: "Protocol", href: "#protocol" },
-    { label: "Lifecycle", href: "#how" },
-    { label: "Launch", href: "#launch" },
-    { label: "Data trail", href: "#data" },
+    { label: "Technology", href: "#protocol" },
+    { label: "Creators", href: "#launch" },
+    { label: "Intelligence", href: "#data" },
     { label: "Waitlist", href: "#waitlist" },
   ],
   company: [
-    { label: "About", href: "#protocol" },
+    { label: "About", href: "#why" },
     { label: "Contact", href: "#contact" },
   ],
   community: [
@@ -37,8 +36,8 @@ export default function Footer() {
               <span className="text-lg font-bold text-white">Rewynd</span>
             </div>
             <p className="text-sm text-white/40 leading-relaxed max-w-[280px]">
-              Trading-first synthetic markets on Solana, with token-like surfaces,
-              creator launches, onchain-first settlement.
+              Rewynd is building a decentralized exchange for synthetic
+              world markets on Solana.
             </p>
           </div>
 

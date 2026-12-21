@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import { siteConfig } from "@/lib/site";
 import { Toaster } from "sonner";
-import ParticleBackground from "@/components/backgrounds/ParticleBackground";
+import TimelineBackground from "@/components/backgrounds/TimelineBackground";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
@@ -17,10 +18,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = `${siteConfig.name} | ${siteConfig.tagline}`;
+
 export const metadata: Metadata = {
-  title: "Rewynd: Synthetic Markets Protocol",
-  description:
-    "Trading-first synthetic markets protocol on Solana. Token-like markets, creator launches, historical structure, scenario inputs, live flow, onchain-first settlement.",
+  metadataBase: new URL(siteConfig.url),
+  title,
+  description: siteConfig.description,
   icons: {
     icon: [
       { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
@@ -29,18 +32,16 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Rewynd: Synthetic Markets Protocol",
-    description:
-      "Trading-first synthetic markets on Solana, with token-like assets, creator launches, live trader flow, onchain-first settlement.",
+    title,
+    description: siteConfig.description,
     siteName: "Rewynd",
     type: "website",
-    url: "https://rewynd.tech",
+    url: siteConfig.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rewynd: Synthetic Markets Protocol",
-    description:
-      "Trading-first synthetic markets on Solana, with token-like assets, creator launches, live trader flow, onchain-first settlement.",
+    title,
+    description: siteConfig.description,
   },
 };
 
@@ -54,7 +55,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
       >
-        <ParticleBackground />
+        <TimelineBackground />
         <Navbar />
         <main className="min-h-screen pt-16">{children}</main>
         <Footer />

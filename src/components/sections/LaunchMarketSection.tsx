@@ -1,31 +1,31 @@
 import GlassCard from "@/components/ui/GlassCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { Layers, Clock, SlidersHorizontal, Rocket } from "lucide-react";
+import { Layers, Clock, SlidersHorizontal, Rocket, ArrowUpRight } from "lucide-react";
 
 const steps = [
   {
     icon: Layers,
-    title: "Choose an asset",
-    body: "BTC, ETH, SOL, indexes, narratives, or custom synthetic assets.",
+    title: "Define the market",
+    body: "Choose a familiar asset like oil or define a new one, like water by the tonne on Mars.",
     color: "#00ff88",
   },
   {
     icon: Clock,
     title: "Choose a time window",
-    body: "Replay a historical period or compress a market cycle into minutes.",
+    body: "Set how much time passes in the world and how quickly it passes for traders.",
     color: "#00f5d4",
   },
   {
     icon: SlidersHorizontal,
     title: "Choose scenario rules",
-    body: "Add volatility, events, constraints, liquidity settings, and market duration.",
+    body: "Decide which events are scheduled and which can arrive without warning.",
     color: "#ff69b4",
   },
   {
     icon: Rocket,
-    title: "Launch the market",
-    body: "Open the market for traders and let price action evolve in real time.",
+    title: "Set the starting liquidity",
+    body: "Choose how much capital to commit. Creators could earn a share of trading fees and risk losing capital.",
     color: "#ff00ff",
   },
 ];
@@ -33,14 +33,16 @@ const steps = [
 export default function LaunchMarketSection() {
   return (
     <section id="launch" className="px-[5vw] py-[10vh] z-[1] relative">
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[420px] h-[420px] bg-[radial-gradient(ellipse,rgba(0,255,136,0.04)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[420px] max-w-full h-[420px] bg-[radial-gradient(ellipse,rgba(0,255,136,0.04)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="max-w-[1100px] mx-auto relative">
         <Reveal>
           <SectionHeading
             align="left"
-            title="Launch your own market"
-            description="Rewynd is not limited to markets created by the core team. The protocol is designed for creators, communities, and builders to launch their own synthetic markets using configurable assets, time periods, scenarios, and market rules."
+            label="03 / Creators · Planned"
+            title="What market would"
+            titleAccent="you create?"
+            description="We’re designing tools for creators to publish their own markets. Here are the decisions that would shape a launch."
           />
         </Reveal>
 
@@ -59,7 +61,7 @@ export default function LaunchMarketSection() {
                   <step.icon className="w-4 h-4" />
                 </div>
                 <h3 className="text-white font-semibold text-sm mb-2">{step.title}</h3>
-                <p className="text-white/35 text-xs leading-[1.7]">{step.body}</p>
+                <p className="text-white/65 text-sm leading-[1.7]">{step.body}</p>
               </GlassCard>
             </Reveal>
           ))}
@@ -67,7 +69,7 @@ export default function LaunchMarketSection() {
 
         <Reveal delay={400}>
           <p className="mt-8 text-xs text-white/30 font-mono tracking-wide">
-            Early market creator access will be limited.
+            <a className="text-accent-green hover:underline" href="#waitlist">Join the waitlist as a market creator <ArrowUpRight className="inline" size={14} aria-hidden="true" /></a>
           </p>
         </Reveal>
       </div>

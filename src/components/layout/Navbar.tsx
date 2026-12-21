@@ -5,13 +5,9 @@ import Image from "next/image";
 
 const navLinks = [
   { href: "#markets", label: "Markets" },
-  { href: "#protocol", label: "Protocol" },
-  { href: "#why", label: "Why" },
-  { href: "#how", label: "Lifecycle" },
-  { href: "#launch", label: "Launch" },
-  { href: "#data", label: "Data" },
-  { href: "#waitlist", label: "Waitlist" },
-  { href: "#contact", label: "Contact" },
+  { href: "#protocol", label: "Technology" },
+  { href: "#launch", label: "Creators" },
+  { href: "#data", label: "Intelligence" },
 ];
 
 export default function Navbar() {
@@ -65,7 +61,7 @@ export default function Navbar() {
     closeMobileMenu();
     const el = document.querySelector(href);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: "auto" });
     }
   };
 
@@ -91,7 +87,7 @@ export default function Navbar() {
           </span>
         </a>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -100,7 +96,7 @@ export default function Navbar() {
               className={`relative rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:bg-white/5 ${
                 activeSection === link.href
                   ? "text-white/90"
-                  : "text-white/50 hover:text-white/80"
+                  : "text-white/65 hover:text-white"
               }`}
             >
               {link.label}
@@ -121,7 +117,9 @@ export default function Navbar() {
           </a>
 
           <button
-            className="md:hidden rounded-lg p-2 text-white/50 hover:bg-white/5 hover:text-white"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            className="lg:hidden rounded-lg p-2 text-white/50 hover:bg-white/5 hover:text-white"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             <svg
@@ -153,10 +151,10 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <>
           <div
-            className="fixed inset-0 z-[-1] bg-black/50 md:hidden"
+            className="fixed inset-0 z-[-1] bg-black/50 lg:hidden"
             onClick={closeMobileMenu}
           />
-          <div className="border-t border-white/5 bg-[#0a0b0d]/95 backdrop-blur-xl md:hidden">
+          <div className="border-t border-white/5 bg-[#0a0b0d]/95 backdrop-blur-xl lg:hidden">
             <div className="space-y-1 px-4 py-3">
               {navLinks.map((link) => (
                 <a
@@ -166,12 +164,19 @@ export default function Navbar() {
                   className={`flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-white/5 ${
                     activeSection === link.href
                       ? "text-white/90 bg-white/[0.04]"
-                      : "text-white/50 hover:text-white/80"
+                      : "text-white/65 hover:text-white"
                   }`}
                 >
                   {link.label}
                 </a>
               ))}
+              <a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, "#contact")}
+                className="block px-3 py-2.5 text-sm text-white/65 hover:text-white"
+              >
+                Contact
+              </a>
               <a
                 href="#waitlist"
                 onClick={(e) => handleNavClick(e, "#waitlist")}

@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "Rewynd",
-  tagline: "Synthetic Markets Protocol",
+  tagline: "Synthetic World Markets",
   description:
-    "Rewynd creates time-compressed, tradable synthetic markets shaped by historical structure, world events, and agent behavior.",
+    "Trade one timeline and compare 25 outcomes. Explore five synthetic markets with virtual funds, from a Fed decision to a water shortage on Mars.",
   url: "https://rewynd.tech",
   source: "rewynd.tech",
 } as const;

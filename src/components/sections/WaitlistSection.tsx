@@ -91,7 +91,7 @@ export default function WaitlistSection() {
 
   return (
     <section id="waitlist" className="px-[5vw] py-[10vh] z-[1] relative">
-      <div className="max-w-[600px] mx-auto">
+      <div id="audience" className="max-w-[600px] mx-auto">
         <Reveal>
           <div className="text-center mb-12">
             <span className="inline-block text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[#00ff88]/70 mb-4 font-mono">
@@ -104,8 +104,8 @@ export default function WaitlistSection() {
               </span>
             </h2>
             <p className="text-[clamp(1rem,1.4vw,1.1rem)] text-white/45 max-w-[520px] mx-auto leading-relaxed">
-              Join early access for traders, market creators, builders, and
-              funds exploring synthetic onchain markets.
+              Tell us what you want to trade, create or research. We’ll
+              send you updates about early access.
             </p>
           </div>
         </Reveal>
