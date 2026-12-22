@@ -11,8 +11,8 @@ export default function MarketsSection() {
           <SectionHeading
             label="01 / Markets"
             title="Five markets."
-            titleAccent="Five speeds."
-            description="Rewynd markets have no preset end time. Each scripted demo takes less than a minute. Here’s how much market time passes in one second."
+            titleAccent="Choose your pace."
+            description="Each demo offers three speeds and takes up to two minutes. The ranges show how much market time passes in one second. Rewynd markets have no preset closing time."
           />
         </Reveal>
         <Reveal>
