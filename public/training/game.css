@@ -834,3 +834,77 @@ main[data-sky="wti"] { --ice: #cdbbff; }
 }
 [data-sky="btc"] #introTitle em,
 [data-sky="wti"] #introTitle em { color: var(--ice); }
+
+/* Optional invitation after the market settles. */
+#invite { width: min(456px, 94vw); max-height: 94dvh; border-color: #30453f; }
+#invite::backdrop { background: #03080bc9; backdrop-filter: blur(4px); }
+.invite-inner {
+  padding: clamp(19px, 5vw, 30px);
+  background: radial-gradient(ellipse at right top, #14352e80, transparent 53%), #0e151b;
+}
+#invite-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  color: #b4c6cf;
+  border-radius: 50%;
+}
+#invite-close:hover { background: #213038; }
+#invite .eyebrow { color: var(--g); font-size: 10px; margin-right: 25px; }
+#invite h2 { margin: 19px 0 9px; letter-spacing: -.045em; font-size: clamp(25px, 6vw, 33px); }
+#invite p { margin: 0; font-size: 14px; line-height: 1.5; color: #bfcbd2; }
+#invite-balance {
+  position: relative;
+  margin: 19px 0;
+  padding: 17px;
+  border: 1px solid #28433e;
+  border-radius: 10px;
+  background: #101f20;
+}
+#invite-balance strong {
+  display: block;
+  margin: 6px 0;
+  font-size: clamp(20px, 5vw, 26px);
+  letter-spacing: -.035em;
+  color: var(--g);
+}
+#invite-balance .micro { color: #bccec9; font-size: 10px; letter-spacing: .7px; }
+#invite-balance strong span { font-size: .67em; letter-spacing: 0; }
+#invite #invite-terms { font-size: 12px; max-width: 68%; }
+#invite-balance svg { position: absolute; width: 25%; right: 4%; top: 50%; transform: translateY(-50%); }
+#invite-form { display: grid; grid-template-columns: 2fr 3fr; gap: 15px 10px; }
+#invite-form label { font-weight: 600; font-size: 13px; min-width: 0; color: #d9e5ed; }
+#invite-form input {
+  width: 100%;
+  background: #090f14;
+  border: 1px solid #33434e;
+  border-radius: 7px;
+  padding: 10px;
+  color: white;
+  margin-top: 6px;
+  font: 16px Arial, sans-serif;
+}
+#invite-form input:focus { outline: 2px solid var(--g); }
+.invite-action {
+  display: block;
+  grid-column: 1/-1;
+  font-weight: 700;
+  text-align: center;
+  background: var(--g);
+  padding: 14px;
+  color: #061711;
+  border-radius: 8px;
+}
+.invite-action:hover { background: #7bffca; }
+.invite-action:disabled { opacity: .65; }
+#invite-back { color: #b7c6cf; margin: 10px auto -9px; min-height: 42px; font-size: 14px; }
+#invite-back:hover { color: white; }
+#invite #invite-message:not(:empty) { margin-top: 12px; text-align: center; }
+@media (max-width: 420px) {
+  #invite-form { grid-template-columns: 1fr; gap: 11px; }
+  #invite-balance { padding: 13px; }
+  #invite-balance svg { width: 20%; }
+  #invite-balance strong { font-size: clamp(18px, 5.1vw, 21px); }
+}
