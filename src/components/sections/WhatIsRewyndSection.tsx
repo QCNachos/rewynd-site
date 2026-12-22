@@ -12,7 +12,7 @@ export default function WhatIsRewyndSection() {
             label="02 / Technology"
             title="How one market becomes"
             titleAccent="many worlds"
-            description="The demo starts 25 versions of a market at the same price. You trade one version as news arrives. At the close, you can compare every path."
+            description="All 25 worlds share a price history. By the time you enter, their prices have begun to diverge. Trade one world, then compare all 25 at the close."
           />
         </Reveal>
 

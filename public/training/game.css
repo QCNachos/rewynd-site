@@ -299,6 +299,7 @@ th {
 }
 td:first-child,
 td:last-child { font: 13px var(--m); }
+td:nth-last-child(-n + 2) { white-space: nowrap; }
 td:nth-last-child(-n + 2),
 th:nth-last-child(-n + 2) { text-align: right; }
 .mine { background: #102920; color: var(--g); }
@@ -439,34 +440,53 @@ main {
   z-index: -1;
 }
 .choose {
-  margin: 32px 0 16px;
+  margin: 26px 0 16px;
   display: flex;
-  align-items: baseline;
+  align-items: end;
   justify-content: space-between;
   gap: 12px;
 }
-.choose b { font-size: 23px; letter-spacing: -0.7px; }
-.choose span { font-size: 15px; color: #b4c4cf; }
-#choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.choose h3 { margin: 0; font-size: 23px; letter-spacing: -0.7px; }
+.choose p { margin: 6px 0 0; color: #b4c4cf; font-size: 15px; line-height: 1.45; }
+.reference { display: grid; gap: 5px; text-align: right; font-size: 12px; color: #a6b4bf; }
+.reference strong { font: 13px var(--m); color: var(--ice); }
+#choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .choice {
-  display: block;
+  display: grid;
+  gap: 15px;
   text-align: left;
-  padding: 22px 23px;
+  padding: 19px 21px;
   background: #10161c;
   border: 1px solid #2a3640;
   border-radius: 10px;
+  justify-content: stretch;
 }
-.choice .micro { font-size: 12px; color: #c0ced9; }
-.choice strong { font: 600 24px Arial; letter-spacing: -0.55px; }
-.choice .row { margin-top: 12px; align-items: baseline; }
-.choice .row small { color: #a5b6c3; font-size: 13px; }
-.enter {
+.card-top, .snapshot, .split, .enter {
   display: flex;
-  justify-content: space-between;
-  margin-top: 22px;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-top { font-size: 13px; color: #a5b6c3; }
+.choice .micro { font-size: 12px; color: #d1dce5; }
+.snapshot strong {
+  display: block;
+  color: #f3f7fc;
+  font-size: 25px;
+  letter-spacing: -0.6px;
+}
+.move { display: block; margin-top: 3px; font: 13px var(--m); }
+.snapshot svg { width: 46%; max-width: 175px; max-height: 54px; }
+.split { font-size: 12px; color: #c9d5df; }
+.balance {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--g) var(--long), var(--p) var(--long));
+}
+.enter {
   border-top: 1px solid #28323b;
-  padding-top: 13px;
+  padding-top: 12px;
   font-size: 15px;
   font-weight: 600;
 }
@@ -546,9 +566,10 @@ main {
 #tickets article { padding: 14px 18px; }
 #tickets .ticker { font-size: 12px; }
 #tickets .name { color: #c5d4de; }
-#tickets .result { font-weight: 600; font-size: 19px; letter-spacing: -0.45px; }
+#tickets .result { font-weight: 600; font-size: 16px; line-height: 1.2; text-wrap: pretty; }
 #tickets .price { font-size: 22px; }
-#tickets .price span { color: #dae2ea; }
+#tickets .price .profit { color: var(--g); }
+#tickets .price .loss { color: var(--p); }
 #tickets .mine { border-color: var(--ice); }
 #tickets .mine .name { color: var(--ice); font-weight: bold; }
 #tickets .mine .ticker { color: var(--ice); }
@@ -556,10 +577,11 @@ main {
 #tickets .row { gap: 4px; }
 #clock { font-size: 24px; }
 @media (max-width: 950px) {
-  .choice { padding: 16px; }
-  .choice strong { font-size: 21px; }
-  .choice .row small { font-size: 11px; }
-  .choose span { font-size: 13px; }
+  .choice { padding: 14px; gap: 12px; }
+  .choice strong { font-size: 20px; }
+  .choice .micro, .split, .card-top { font-size: 11px; letter-spacing: 0; }
+  .choose p { font-size: 13px; }
+  #tickets .result { font-size: 14px; }
   #stage { grid-template-columns: minmax(0, 1fr) 272px; gap: 12px; }
   #trade { padding: 16px; }
   #tips { font-size: 10px; }
@@ -572,22 +594,21 @@ main {
   #brief { padding: 21px; min-height: 220px; }
   .eyebrow { font-size: 10px; letter-spacing: 1px; }
   #introTitle { margin: 16px 0 12px; font-size: clamp(26px, 6.8vw, 34px); text-wrap: initial; }
-  .choose { margin: 20px 0 12px; flex-direction: column; }
-  .choose b { font-size: 20px; }
+  .choose { margin: 18px 0 12px; flex-direction: column; align-items: stretch; }
+  .choose h3 { font-size: 19px; }
+  .reference { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .reference, .reference strong { font-size: 11px; }
   #choices { gap: 9px; grid-template-columns: 1fr; }
-  .choice { padding: 15px; display: grid; grid-template-columns: 1fr auto; align-items: center; }
-  .choice .micro { font-size: 11px; }
-  .choice .row { grid-column: 1; justify-content: start; gap: 8px; margin-top: 7px; }
-  .choice strong { font-size: 18px; }
-  .enter {
-    grid-row: 1/3;
-    grid-column: 2;
-    border: none;
-    font-size: 13px;
-    gap: 7px;
-    padding: 0;
-    margin: 0;
-  }
+  .choice { padding: 11px 13px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+  .card-top { grid-column: 1/-1; }
+  .snapshot { grid-column: 1; }
+  .snapshot > span { display: flex; flex-wrap: wrap; gap: 5px; align-items: baseline; }
+  .snapshot strong { font-size: 18px; }
+  .snapshot svg { width: 38%; max-height: 35px; }
+  .move { margin: 0; font-size: 11px; }
+  .split { grid-column: 1/-1; }
+  .enter { grid-column: 2; grid-row: 2; border: none; padding: 0; font-size: 0; gap: 0; }
+  .enter b { color: var(--ice); }
   #stage { height: auto; gap: 8px; }
   #stage.settled { gap: 7px; }
   #trade { padding: 13px; display: grid; grid-template-columns: 1fr 1.17fr; gap: 12px; }
@@ -606,7 +627,7 @@ main {
   .totals { gap: 8px; }
   #tickets article {
     padding: 9px 11px;
-    height: 66px;
+    min-height: 70px;
     grid-template-columns: 1fr 1fr;
     gap: 4px 8px;
   }
@@ -624,8 +645,6 @@ main {
 }
 @media (max-width: 380px) {
   #trade { padding: 11px; gap: 8px; grid-template-columns: 0.9fr 1.2fr; }
-  .enter { font-size: 12px; }
-  .choice { padding: 12px; }
   #book > div { font-size: 10px; }
   #book b { font-size: 10px; }
   #tickets article { grid-template-columns: 1.2fr 1fr; }
@@ -728,9 +747,7 @@ nav button { padding: 9px 11px; gap: 6px; }
 }
 @media (max-width: 380px) {
   .brand span { padding-left: 12px; font-size: 7px; }
-  .choice .row { gap: 5px; }
   .choice strong { font-size: 16px; }
-  .choice .row small { font-size: 10px; }
 }
 
 a { color: inherit; text-decoration: none; }
@@ -739,7 +756,8 @@ a { color: inherit; text-decoration: none; }
 .links a:hover { text-decoration: underline; }
 footer { font-size: 11px; }
 @media (max-width: 900px) {
-  .choose { flex-wrap: wrap; gap: 7px; }
+  .choose { flex-wrap: wrap; gap: 10px; }
+  .reference { text-align: left; }
   footer { flex-wrap: wrap; justify-content: center; text-align: center; font-size: 10px; }
   .links a { padding-block: 8px; }
 }

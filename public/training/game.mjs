@@ -1,5 +1,5 @@
 import { artwork } from "./artwork.mjs";
-import { F, N, value, create, empty, advance, order, quoteAt, openProfit } from "./market.mjs";
+import { F, FORK, N, value, create, empty, advance, order, quoteAt, openProfit, marketReturn } from "./market.mjs";
 import { demoPace, specs } from "./scenarios.mjs";
 const tabs = specs.map((s) => s.id);
 
@@ -237,6 +237,50 @@ function dial() {
     "</g>";
 }
 
+// Draw only the history that is visible at entry. All three use the same scale.
+function sparkline(history, limit) {
+  const y = (v) => (22 - v * 19 / limit).toFixed(1);
+  const points = history.map((v, i) =>
+    `${(i * 120 / (history.length - 1)).toFixed(1)},${y(v)}`,
+  );
+  return `<svg viewBox="-2 0 126 44" aria-hidden="true" fill="none">
+    <path d="M0 22h120" stroke="#576672" stroke-dasharray="3 4" />
+    <polyline points="${points.join(" ")}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+    <circle cx="120" cy="${y(history.at(-1))}" r="2.6" fill="currentColor" />
+  </svg>`;
+}
+
+function showChoices() {
+  const { s, ids, lines, activity } = state;
+  put("#reference", `${s.symbol} reference · ${price(s.base)}`);
+  const histories = ids.map((id) => lines[id].slice(FORK, F + 1));
+  const scale = Math.max(...histories.flat().map(Math.abs));
+  $("#choices").replaceChildren(...ids.map((id, index) => {
+    const q = quoteAt(state, id, F);
+    const move = (q / s.base - 1) * 100;
+    const { traders, longPct } = activity[id];
+    const card = document.createElement("button");
+    card.className = "choice";
+    card.innerHTML = `
+      <span class="card-top">
+        <span class="micro">Instance ${num(id)}</span>
+        <span>${traders} traders</span>
+      </span>
+      <span class="snapshot ${colorClass(move)}">
+        <span><strong>${price(q)}</strong><span class="move">${pct(move)}</span></span>
+        ${sparkline(histories[index], scale)}
+      </span>
+      <span class="split">
+        <span>${longPct}% long</span>
+        <span class="balance" aria-hidden="true" style="--long:${longPct}%"></span>
+        <span>${100 - longPct}% short</span>
+      </span>
+      <span class="enter">Enter instance <b aria-hidden="true">→</b></span>`;
+    card.onclick = () => join(id);
+    return card;
+  }));
+}
+
 function build() {
   $("main").dataset.sky = state.s.id;
   const { s, me } = state,
@@ -250,21 +294,7 @@ function build() {
     $("#introTitle").innerHTML = s.hero;
     put("#explain", s.intro);
     dial();
-    $("#choices").innerHTML = state.ids
-      .map(
-        (id) =>
-          '<button class="choice" aria-label="Enter instance ' +
-          num(id) +
-          '"><div class="micro">Instance ' +
-          num(id) +
-          '</div><div class="row"><strong>' +
-          s.symbol +
-          "</strong><small>" +
-          price(s.base) +
-          '</small></div><div class="enter">Enter instance <b>→</b></div></button>',
-      )
-      .join("");
-    document.querySelectorAll(".choice").forEach((e, i) => (e.onclick = () => join(i)));
+    showChoices();
   } else {
     $("#events").dataset.key = "";
     $("#tickets").replaceChildren();
@@ -317,30 +347,17 @@ function hue(i) {
 }
 function summary() {
   const { s, me, ids, releases } = state;
-  $("#tickets").innerHTML = ids
-    .map((id) => {
-      const q = quote(id);
-      return (
-        '<article class="' +
-        (me === id ? "mine" : "") +
-        '" style="--c:' +
-        hue(id) +
-        '"><div class="row"><span class="ticker">' +
-        s.symbol +
-        " · " +
-        num(id) +
-        '</span><span class="name">' +
-        (id === me ? "You" : "Parallel") +
-        '</span></div><div class="result">' +
-        releases[id][0] +
-        '</div><div class="price">' +
-        price(q) +
-        "<span>" +
-        pct((q / s.base - 1) * 100) +
-        "</span></div></article>"
-      );
-    })
-    .join("");
+  $("#tickets").innerHTML = ids.map((id) => {
+    const change = marketReturn(state, id);
+    return `<article class="${me === id ? "mine" : ""}" style="--c:${hue(id)}">
+      <div class="row">
+        <span class="ticker">${s.symbol} · ${num(id)}</span>
+        <span class="name">${id === me ? "Your world" : "Parallel"}</span>
+      </div>
+      <div class="result">${releases[id][5]}</div>
+      <div class="price">${price(quote(id))}<span class="${colorClass(change)}">${pct(change)}</span></div>
+    </article>`;
+  }).join("");
 }
 function refresh() {
   const { me, s, pos, trade: t, done, running } = state;
@@ -366,7 +383,7 @@ function refresh() {
     ".sub",
     done
       ? `You ${t.count ? "traded" : "watched"} ${s.symbol} in ${num(me)}. ` +
-        `The market ran for ${s.duration} of simulated time. All three opened at ${price(s.base)}.`
+        `The market ran for ${s.duration} of simulated time. Returns use each world’s opening price.`
       : reverse
         ? "Resetting this run…"
         : `Instance ${num(me)} · ${s.pair} · ${countdown ? clock(pos, true) + " ET" : "Accelerated time"}`,
@@ -393,8 +410,9 @@ function refresh() {
       : "";
   put("#current", s.symbol + "   /   " + num(me));
   put("#quote", price(q));
-  put("#change", pct((q / s.base - 1) * 100) + " since open");
-  $("#change").className = colorClass((q / s.base - 1) * 100);
+  const change = marketReturn(state, me);
+  put("#change", pct(change) + " since open");
+  $("#change").className = colorClass(change);
   put("#pos", t.side > 0 ? "Long" : t.side < 0 ? "Short" : "Flat");
   put("#entry", t.side ? price(t.entry) : "—");
   put("#pl", usd(net));
@@ -449,7 +467,7 @@ function draw() {
     : Math.min(s.lo * 0.24, ...p.slice(0, Math.floor(now) + 1), value(p, now)) -
       (s.hi - s.lo) * 0.07;
   const Y = (v) => top + ((high - v) / (high - low)) * (bottom - top);
-  const py = Y(0),
+  const py = Y(done ? 0 : p[F]),
     tail = X(now);
   const grid =
     state.s.id === "nvda"
@@ -550,7 +568,7 @@ function draw() {
     ctx.restore();
   }
 
-  curve(p, 0, F, "#d3dee7", 1.7, 0);
+  curve(p, 0, done ? FORK : F, "#d3dee7", 1.7, 0);
   const reveal = done ? F + (N - F) * (1 - Math.pow(1 - state.reveal, 2)) : F;
   const laneY = [];
   if (done && mobile) {
@@ -570,6 +588,10 @@ function draw() {
       x = X(end),
       y = Y(value(path, end)),
       c = hue(id);
+    if (done) {
+      curve(path, FORK, F, c, 1.4, 0);
+      dot(X(F), Y(path[F]), 3, c);
+    }
     curve(path, F, end, c, me === id ? 2.35 : 1.85, me === id ? 10 : 5);
     if (done) {
       const lane = mobile ? laneY[id] : ((h + 12) * (i + 0.5)) / 3 - 6,
@@ -602,8 +624,9 @@ function draw() {
     dot(x, y, mobile ? 6 : 10, c + "2b");
     dot(x, y, mobile ? 2.8 : 4, c);
   }
-  dot(X(F), py, 5, "#e1edf6");
-  dot(X(F), py, 2, "#152435");
+  const anchor = X(done ? FORK : F);
+  dot(anchor, py, 5, "#e1edf6");
+  dot(anchor, py, 2, "#152435");
   if (done || reverse) return;
   if (state.trade.side) {
     const y0 = Y(value(p, state.trade.at));
@@ -757,14 +780,12 @@ function compare() {
   if (!state.done) return;
   const { s, me, lines, releases } = state;
   put("#panelTitle", s.symbol + " · 25 parallel instances");
-  put("#caption", "Closing returns from " + price(s.base) + ". Your instance is highlighted.");
+  put("#caption", "Each return starts at that world’s opening price. Your instance is highlighted.");
   let html =
-    "<thead><tr><th>Instance</th><th>" +
-    s.event +
-    '</th><th class="spark">Path</th><th>Close</th><th>Return</th></tr></thead><tbody>';
+    '<thead><tr><th>Instance</th><th>What happened</th><th class="spark">Path</th><th>Close</th><th>Return</th></tr></thead><tbody>';
   lines.forEach((p, i) => {
     const q = quote(i),
-      r = (q / s.base - 1) * 100;
+      r = marketReturn(state, i);
     const pts = p
       .map((v, j) =>
         [((j / N) * 100).toFixed(1), (((s.hi - v) * 30) / (s.hi - s.lo)).toFixed(1)].join(","),
@@ -778,13 +799,14 @@ function compare() {
       num(i) +
       (me === i ? "<span>Yours</span>" : "") +
       "</td><td>" +
-      releases[i][0] +
+      releases[i][5] +
       '</td><td class="spark"><svg viewBox="0 0 100 30" aria-hidden="true"><polyline fill="none" stroke="' +
       clr +
       '" points="' +
       pts +
       '"/></svg></td><td>' +
       price(q) +
+      "<span>Open " + price(quoteAt(state, i, F)) + "</span>" +
       '</td><td class="' +
       colorClass(r) +
       '">' +

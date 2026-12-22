@@ -1,5 +1,6 @@
-// Sample indices [0, F] show the shared history. Trades run from F to N.
+// Histories share a reference quote at FORK, then diverge before trading starts at F.
 export const F = 60,
+  FORK = F / 2,
   N = 240,
   amount = 1000;
 export function value(line, t) {
@@ -26,10 +27,32 @@ function bridge(p, targets, end, vol) {
     segment(p, [v], target - p.length + 1, vol);
   });
 }
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
 export function create(s) {
   const span = s.hi - s.lo,
     common = [s.history[0]];
-  segment(common, s.history.slice(1), 6, span * 0.032);
+  bridge(common, s.history.slice(1), FORK, span * 0.032);
+  // Separate price bands keep all 25 quotes distinct even at display precision.
+  // Offer a falling, a roughly flat and a rising history in random instance order.
+  const levels = shuffle(Array.from({ length: 25 }, (_, i) => (i - 12 + jitter() * 0.5) / 12.25));
+  const candidates = shuffle([...levels.keys()]);
+  const ids = [
+    candidates.find((i) => levels[i] < -0.5),
+    candidates.find((i) => Math.abs(levels[i]) < 0.2),
+    candidates.find((i) => levels[i] > 0.5),
+  ].sort((a, b) => a - b);
+  const activity = levels.map((v) => {
+    const traders = 65 + Math.floor(random() * 176);
+    const longs = Math.round(traders * (0.5 + v * 0.12 + jitter() * 0.14));
+    return { traders, longPct: Math.round((100 * longs) / traders) };
+  });
   const times =
     s.symbol === "NVDA"
       ? [120, 152 + Math.floor(6 * random()), 219 + Math.floor(5 * random())]
@@ -40,10 +63,16 @@ export function create(s) {
             F + 96 + Math.floor(random() * 19),
             F + 142 + Math.floor(random() * 14),
           ];
-  const lines = Array.from({ length: 25 }, () => {
+  const lines = levels.map((level) => {
     const p = common.slice(),
       targets = [];
-    let v = 0;
+    const opening = level * s.openRange;
+    // Keep every sparkline on the actual price path and independent of the news draw.
+    const leadIn = Array.from({ length: 5 }, (_, i) =>
+      opening * ((i + 1) / 6) + jitter() * s.openRange * 0.55,
+    );
+    bridge(p, [...leadIn, opening], F, s.openRange * 0.22);
+    let v = opening;
     for (let n = 0; n < 6; n++) {
       v = 0.68 * v + jitter() * span * 0.075;
       targets.push(v - (s.symbol === "BTC" ? 0.13 * (n + 1) : 0));
@@ -55,7 +84,8 @@ export function create(s) {
     s,
     lines,
     times,
-    ids: [0, 1, 2],
+    ids,
+    activity,
     me: null,
     reveal: 0,
     pos: F,
@@ -67,15 +97,11 @@ export function create(s) {
     selected: -1,
   };
 }
-// Only the shared history and independent pre-event noise exist before the release.
+// Draw outcomes only at release time, independently of the opening conditions.
 function announce(state) {
   const { s, lines, ids } = state,
     span = s.hi - s.lo;
-  const deck = Array.from({ length: lines.length }, (_, i) => i % s.cases.length);
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
+  const deck = shuffle(Array.from({ length: lines.length }, (_, i) => i % s.cases.length));
   // Give the three on-screen instances distinct headlines. Other draws can share
   // the same headline and have different guidance, follow-up news and returns.
   const seen = new Set();
@@ -105,8 +131,12 @@ function announce(state) {
 
 const fixed = (v) => Math.round(v * 100) / 100;
 
-export function quoteAt(state, id) {
-  return fixed(state.s.base * (1 + value(state.lines[id], state.pos) / 100));
+export function quoteAt(state, id, at = state.pos) {
+  return fixed(state.s.base * (1 + value(state.lines[id], at) / 100));
+}
+
+export function marketReturn(state, id) {
+  return (quoteAt(state, id) / quoteAt(state, id, F) - 1) * 100;
 }
 
 export function openProfit(state) {

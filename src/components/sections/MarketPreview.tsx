@@ -12,12 +12,12 @@ function Timeline({ market }: { market: DemoMarket }) {
 
   return (
     <svg className="w-full" role="img" viewBox="0 0 420 206" fill="none"
-      aria-label={`Three illustrative ${market.name} paths branch from the same opening price.`}>
+      aria-label={`Three illustrative ${market.name} paths branch from the same reference price.`}>
       <path d="M0 30H420M0 65H420M0 100H420M0 135H420M0 170H420M48 20V180M192 20V180M264 20V180M336 20V180"
         stroke="white" strokeOpacity=".09" strokeDasharray="2 4" />
       <path d="M120 22V180" stroke="white" strokeOpacity=".4" strokeDasharray="2 4" />
       <g fontSize="11" className="font-mono" fill="#a3b0bd">
-        <text x="120" y="14" textAnchor="middle">OPEN</text>
+        <text x="120" y="14" textAnchor="middle">BRANCH</text>
         <text x="0" y="199">HISTORY</text>
         <text x="418" y="199" textAnchor="end">CLOSE</text>
       </g>
