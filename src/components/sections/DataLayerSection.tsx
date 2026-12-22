@@ -43,7 +43,7 @@ export default function DataLayerSection() {
               </div>
             </dl>
             <a href="/play#spx" className="inline-block mt-7 text-sm font-semibold text-accent-green hover:underline">
-              Play the Fed decision <ArrowUpRight className="inline" size={16} aria-hidden="true" />
+              Trade the Fed decision <ArrowUpRight className="inline" size={16} aria-hidden="true" />
             </a>
           </GlassCard>
         </Reveal>

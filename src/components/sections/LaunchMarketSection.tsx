@@ -1,34 +1,35 @@
 import GlassCard from "@/components/ui/GlassCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { Layers, Clock, SlidersHorizontal, Rocket, ArrowUpRight } from "lucide-react";
+import MarketDiagram from "@/components/ui/MarketDiagram";
+import { ArrowUpRight } from "lucide-react";
 
 const steps = [
   {
-    icon: Layers,
+    diagram: "asset",
     title: "Define the market",
     body: "Choose a familiar asset like oil or define a new one, like water by the tonne on Mars.",
-    color: "#00ff88",
+    color: "text-accent-green",
   },
   {
-    icon: Clock,
-    title: "Choose a time window",
-    body: "Set how much time passes in the world and how quickly it passes for traders.",
-    color: "#00f5d4",
+    diagram: "pace",
+    title: "Set the pace",
+    body: "Choose how quickly market time moves. Traders won’t know in advance when the market will close.",
+    color: "text-accent-cyan",
   },
   {
-    icon: SlidersHorizontal,
+    diagram: "rules",
     title: "Choose scenario rules",
     body: "Decide which events are scheduled and which can arrive without warning.",
-    color: "#ff69b4",
+    color: "text-accent-pink",
   },
   {
-    icon: Rocket,
+    diagram: "liquidity",
     title: "Set the starting liquidity",
     body: "Choose how much capital to commit. Creators could earn a share of trading fees and risk losing capital.",
-    color: "#ff00ff",
+    color: "text-accent-magenta",
   },
-];
+] as const;
 
 export default function LaunchMarketSection() {
   return (
@@ -50,16 +51,7 @@ export default function LaunchMarketSection() {
           {steps.map((step, i) => (
             <Reveal key={step.title} delay={100 + i * 70}>
               <GlassCard accentColor="green" variant="quiet" className="p-7 h-full">
-                <div
-                  className="w-10 h-10 rounded-lg border flex items-center justify-center mb-4"
-                  style={{
-                    backgroundColor: `${step.color}14`,
-                    borderColor: `${step.color}26`,
-                    color: step.color,
-                  }}
-                >
-                  <step.icon className="w-4 h-4" />
-                </div>
+                <MarketDiagram kind={step.diagram} className={`w-14 mb-4 ${step.color}`} />
                 <h3 className="text-white font-semibold text-sm mb-2">{step.title}</h3>
                 <p className="text-white/65 text-sm leading-[1.7]">{step.body}</p>
               </GlassCard>

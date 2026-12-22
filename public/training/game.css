@@ -81,7 +81,7 @@ nav {
 nav button { border-radius: 5px; color: #99a6b2; font-size: 14px; font-weight: 600; }
 nav button:hover { color: white; }
 nav button[aria-pressed="true"] { color: white; background: #233038; }
-nav svg { width: 17px; height: 17px; }
+nav svg { width: 21px; height: 21px; }
 .heading { gap: 14px; }
 h1 {
   font:
@@ -185,7 +185,7 @@ footer { letter-spacing: 0.55px; line-height: 1.5; gap: 10px; }
   .brand { font-size: 16px; gap: 5px; }
   .brand svg { width: 20px; }
   nav { padding: 2px; gap: 1px; }
-  nav svg { width: 14px; }
+  nav svg { width: 18px; }
   nav .extra { display: none; }
   .heading { display: grid; grid-template-columns: 1fr auto; }
   .heading > div:first-child { display: contents; }
@@ -215,7 +215,6 @@ footer { letter-spacing: 0.55px; line-height: 1.5; gap: 10px; }
 }
 @media (max-width: 370px) {
   .brand { font-size: 14px; }
-  nav svg,
   .orders svg { display: none; }
 }
 header { padding-bottom: 15px; }
@@ -571,7 +570,6 @@ main {
   main { padding: 14px 15px; }
   #lobby { padding-top: 18px; }
   #brief { padding: 21px; min-height: 220px; }
-  .intro { width: 100%; }
   .eyebrow { font-size: 10px; letter-spacing: 1px; }
   #introTitle { margin: 16px 0 12px; font-size: clamp(26px, 6.8vw, 34px); text-wrap: initial; }
   .choose { margin: 20px 0 12px; flex-direction: column; }
@@ -641,8 +639,6 @@ tr.mine { background: #122a3d; color: #bae6ff; }
 @media (max-width: 740px) {
   #trade .orders { grid-row: auto; }
 }
-nav button small { font: 11px var(--m); color: #a3b6c3; }
-nav button[aria-pressed="true"] small { color: #bfeaff; }
 #events { position: absolute; inset: 0; pointer-events: none; }
 #events button {
   position: absolute;
@@ -656,14 +652,8 @@ nav button[aria-pressed="true"] small { color: #bfeaff; }
 #events button[aria-pressed="true"] { background: #ffd17a22; border: 1px solid #ffd17a99; }
 #wire { position: relative; overflow: hidden; }
 #wire p { font-size: 16px; text-wrap: pretty; }
-#progress {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  background: #93defc;
-  opacity: 0.8;
-}
+#pace { margin: 16px 0 0; color: #a7b7bf; font: 12px var(--m); }
+#pace span { color: var(--ice); margin-left: 8px; }
 #tips { max-width: 58%; }
 #dial { animation: reveal 0.55s ease-out; }
 #dial .sweep { transform-origin: 200px 200px; animation: sweep 32s linear infinite; }
@@ -688,13 +678,15 @@ nav button[aria-pressed="true"] small { color: #bfeaff; }
   #wire { min-height: 85px; }
   #clock { font-size: 14px; }
   .time { font-size: 8px; letter-spacing: 0; }
-  #introTitle { max-width: 73%; }
   #explain { max-width: 100%; font-size: 13px; }
-  #dial { top: 23%; width: 38%; right: -4%; }
   #tickets .result { font-size: 13px; }
 }
+@media (max-width: 480px) {
+  .intro { width: 100%; }
+  #introTitle { max-width: 71%; }
+  #dial { top: 57px; width: 38%; max-width: 146px; right: -4%; }
+}
 @media (max-width: 560px) {
-  #introTitle { max-width: 70%; }
   #market { font-size: 9px; }
   .sub { font-size: 12px; }
   #stage .plot { height: clamp(190px, 29svh, 290px); }
@@ -725,18 +717,12 @@ nav button { padding: 9px 11px; gap: 6px; }
 }
 @media (max-width: 910px) {
   nav button { padding: 8px; gap: 4px; font-size: 13px; }
-  nav button small { font-size: 10px; }
-}
-@media (max-width: 790px) {
-  nav svg { display: none; }
 }
 @media (max-width: 680px) {
   header { flex-wrap: wrap; gap: 9px; }
   nav { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); }
   nav button { flex-direction: column; gap: 3px; padding: 5px 1px; font-size: 12px; }
-  nav button small { font-size: 10px; }
   .brand span { display: block; font-size: 8px; letter-spacing: 0.6px; }
-  #dial { top: 26%; }
   #market { max-width: 76%; }
   #explain { max-width: 97%; }
 }
@@ -761,3 +747,16 @@ footer { font-size: 11px; }
   button,
   article { transition: none; }
 }
+
+main[data-sky="btc"] { --ice: #ffc067; }
+main[data-sky="wti"] { --ice: #cdbbff; }
+[data-sky="btc"] #brief {
+  background: radial-gradient(ellipse at 80% 45%, #3b2a17, #201c19 45%, #111820);
+  border-color: #453923;
+}
+[data-sky="wti"] #brief {
+  background: radial-gradient(ellipse at 80% 45%, #342951, #191a2a 45%, #111820);
+  border-color: #39354c;
+}
+[data-sky="btc"] #introTitle em,
+[data-sky="wti"] #introTitle em { color: var(--ice); }

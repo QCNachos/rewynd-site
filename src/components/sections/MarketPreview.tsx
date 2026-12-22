@@ -62,16 +62,19 @@ export default function MarketPreview({ markets, market, onSelect }: {
           ))}
         </div>
         <div aria-live="polite" aria-atomic="true">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-xl font-bold text-white">{market.name}</h2>
-            <span className="text-sm font-mono text-white/60">{market.duration}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+              <svg aria-hidden="true" width="24" height="24"><use href={`/training/marks.svg#${market.id}`} /></svg>
+              {market.name}
+            </h2>
+            <span className="text-xs font-mono text-white/60">Demo speed · 1s → {market.pace}</span>
           </div>
           <p className="mt-1 mb-4 text-sm text-white/65">{market.question}</p>
         </div>
         <Timeline key={market.id} market={market} />
       </div>
       <a href={`/play#${market.id}`} className="flex items-center justify-between px-5 sm:px-6 py-4 text-sm text-accent-green border-t border-white/10 hover:bg-accent-green/5">
-        Play the {market.name} scenario <ArrowUpRight size={16} aria-hidden="true" />
+        Trade the {market.name} scenario <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     </aside>
   );

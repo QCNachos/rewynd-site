@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Play } from "lucide-react";
 import GradientButton from "@/components/ui/GradientButton";
 import MarketPreview from "./MarketPreview";
 import type { DemoMarket } from "@/lib/demoMarkets";
@@ -27,8 +26,11 @@ export default function HeroSection({ markets }: { markets: DemoMarket[] }) {
           </p>
           <div className="flex flex-wrap gap-4 justify-center lg:justify-start items-center animate-fade-up-delay-2">
             <GradientButton variant="primary" size="lg" href={`/play#${market.id}`} className="gap-2 max-sm:min-w-0 max-sm:px-5 max-[360px]:px-3">
-              <Play aria-hidden="true" size={16} fill="currentColor" />
-              Play demo
+              <svg aria-hidden="true" width="19" height="18" viewBox="0 0 19 18" fill="currentColor">
+                <path d="M3 4h2v11H3zM9 2h2v9H9zM15 5h2v10h-2z" />
+                <path d="M4 1v17M10 0v14M16 2v16" stroke="currentColor" />
+              </svg>
+              Trade demo
             </GradientButton>
             <GradientButton variant="secondary" size="lg" href="#waitlist" className="max-sm:min-w-0 max-sm:px-5 max-[360px]:px-3">
               Join Waitlist

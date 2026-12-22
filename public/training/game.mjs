@@ -1,5 +1,6 @@
+import { artwork } from "./artwork.mjs";
 import { F, N, value, create, empty, advance, order, quoteAt, openProfit } from "./market.mjs";
-import { specs } from "./scenarios.mjs";
+import { demoPace, specs } from "./scenarios.mjs";
 const tabs = specs.map((s) => s.id);
 
 const $ = (q) => document.querySelector(q),
@@ -83,8 +84,8 @@ function clock(t, full = false) {
   }
   if (s.symbol === "H₂O") {
     if (t >= N) return "Close";
-    const sol = Math.floor(t - F + 1e-7);
-    return sol < 0 ? "−" + -sol + " sols" : (full ? "Sol " : "S") + (1 + sol);
+    const day = Math.floor(dt / 1440);
+    return day < 0 ? "−" + -day + "d" : (full ? "Day " : "D") + (1 + day);
   }
   if (s.scheduled) {
     const m = 810 + dt;
@@ -198,48 +199,6 @@ const put = (sel, val) => {
   const el = $(sel);
   if (el.textContent !== val) el.textContent = val;
 };
-function chip() {
-  let pins = "";
-  for (let k = 0; k < 4; k++)
-    for (let i = -4; i <= 4; i++) {
-      const x = 200 + 13 * i;
-      pins +=
-        '<path transform="rotate(' +
-        90 * k +
-        ' 200 200)" d="M' +
-        x +
-        " 125v-13l" +
-        i * 1.35 +
-        ' -12v-16" stroke="#baf77d" stroke-opacity=".58" stroke-width="2"/>';
-    }
-  return (
-    '<g fill="none">' +
-    pins +
-    '</g><rect x="125" y="125" width="150" height="150" rx="14" fill="#162d23" stroke="#b5f478" stroke-width="2"/><rect x="134" y="134" width="132" height="132" rx="9" stroke="#a1ee6880" fill="#142620"/><text x="200" y="212" fill="#c5fb8e" font-weight="bold" letter-spacing="-2" font-size="39">NVDA</text><circle cx="144" cy="144" r="3" fill="#c4ff80"/>'
-  );
-}
-function planet() {
-  return `<defs>
- <radialGradient id="red" cx=".3" cy=".28" r=".73"><stop stop-color="#ffbc7e"/><stop offset=".6" stop-color="#e66a45"/><stop offset=".96" stop-color="#822f27"/><stop offset="1" stop-color="#ff8553"/></radialGradient>
- <radialGradient id="night" cx=".19" cy=".25" r=".82"><stop offset=".45" stop-color="#160d1a" stop-opacity="0"/><stop offset=".76" stop-color="#29111a" stop-opacity=".4"/><stop offset=".98" stop-color="#100f1c" stop-opacity=".94"/><stop offset="1" stop-color="#49202a" stop-opacity=".9"/></radialGradient>
- <clipPath id="limb"><circle cx="200" cy="200" r="101"/></clipPath>
- </defs>
- <g transform="rotate(-19 200 200)">
- <ellipse cx="200" cy="200" rx="146" ry="37" fill="none" stroke="#ffb487" stroke-opacity=".65" stroke-dasharray="3 4"/>
- <g clip-path="url(#limb)">
- <circle cx="200" cy="200" r="101" fill="url(#red)"/>
- <path fill="#a14232" opacity=".5" d="M92 186l29-26 19 3 9 13 24-4 16 7 9-7 15 2 18-29 8 11 8-15 33 4 29 31-12 18-23 2-8-11-28 8-11 15-19-3-17-12-25 3-22-8-23 4-10 8zM116 242l34-9 5-13 32 2 19 20 17-3 9 8 32-18 44-12-11 46-43 20-60-15-30 18-23-16z"/>
- <path d="M110 198l30 6 21-3 27 9 16-2 17 9 23 2-16 3-41-9-23-2-14-6-15 2zM150 201l-4-9 9 7 29 4-10 3z" fill="#873326"/>
- <path d="M115 199l27 7 22-1 22 7 25 3" fill="none" stroke="#ffb885" stroke-width="2"/>
- <path d="M125 108l36 12 16-1 11 5 22-5 22 3 30-14-36-21-66 1z" fill="#ffebcb" opacity=".9"/>
- <circle cx="200" cy="200" r="101" fill="url(#night)"/>
- </g>
- <path d="M54 200a146 37 0 0 0 292 0" fill="none" stroke="#ffdabb" stroke-width="1.4"/>
- <circle cx="110" cy="229" r="4" fill="#fff4de"/>
- <circle cx="163" cy="147" r="11" fill="#17253355" stroke="#e0faff"/><circle cx="163" cy="147" r="4" fill="#bdfeff"/>
- </g>`;
-}
-
 function dial() {
   let ticks = "";
   for (let i = 0; i < 120; i++) {
@@ -250,7 +209,7 @@ function dial() {
       ' 200 200)" d="M200 55 v' +
       (major ? 17 : i % 5 === 0 ? 11 : 6) +
       '" stroke="' +
-      (major ? "#cdefff" : "#7094ad") +
+      (major ? "#cdefff" : "var(--ice)") +
       '" opacity="' +
       (major ? 0.95 : 0.56) +
       '" stroke-width="' +
@@ -262,37 +221,20 @@ function dial() {
       (r, i) =>
         '<circle cx="200" cy="200" r="' +
         r +
-        '" fill="none" stroke="#80c5e9" stroke-opacity="' +
+        '" fill="none" stroke="var(--ice)" stroke-opacity="' +
         (i === 2 ? 0.42 : 0.16) +
         '" stroke-dasharray="' +
         (i % 2 ? "2 6" : "none") +
         '"/>',
     )
     .join("");
-  const glyph =
-    state.s.id === "mars"
-      ? planet()
-      : state.s.id === "nvda"
-        ? chip()
-        : state.s.id === "wti"
-          ? '<text x="200" y="214" font-size="72" font-weight="bold" letter-spacing="-4">30d</text><text x="200" y="244" font-size="13" letter-spacing="3">CRUDE OIL</text>'
-          : state.s.id === "btc"
-            ? '<text x="200" y="236" font-size="108" font-weight="bold" transform="rotate(10 200 200)">₿</text>'
-            : '<text x="200" y="212" font-size="66" font-weight="bold" letter-spacing="-4">24h</text><text x="200" y="240" font-size="12" letter-spacing="3">TO FOMC</text>';
   $("#dial").innerHTML =
     '<defs><radialGradient id="glow"><stop stop-color="#47799a" stop-opacity=".3"/><stop offset="1" stop-color="#14283c" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="200" r="196" fill="url(#glow)"/>' +
     rings +
     ticks +
-    '<g class="sweep"><path d="M200 49A151 151 0 0 1 342 251" fill="none" stroke="#aae6ff" stroke-width="2"/><circle cx="342" cy="251" r="11" fill="#96dcff" opacity=".2"/><circle cx="342" cy="251" r="5" fill="#d4f5ff"/></g><g fill="#bce8ff" text-anchor="middle">' +
-    glyph +
+    '<g class="sweep"><path d="M200 49A151 151 0 0 1 342 251" fill="none" stroke="var(--ice)" stroke-width="2"/><circle cx="342" cy="251" r="11" fill="var(--ice)" opacity=".2"/><circle cx="342" cy="251" r="5" fill="var(--ice)"/></g><g fill="#bce8ff" text-anchor="middle">' +
+    artwork[state.s.id] +
     "</g>";
-  if (["nvda", "mars"].includes(state.s.id)) {
-    const tone = state.s.id === "mars" ? "#f6b599" : "#b9e89c";
-    for (const e of $("#dial").querySelectorAll(
-      'path[stroke="#7094ad"],circle[stroke="#80c5e9"],.sweep path',
-    ))
-      e.setAttribute("stroke", tone);
-  }
 }
 
 function build() {
@@ -304,6 +246,7 @@ function build() {
   $("#session").hidden = waiting;
   if (waiting) {
     put("#market", s.market);
+    put("#pace span", "1s → " + demoPace(s));
     $("#introTitle").innerHTML = s.hero;
     put("#explain", s.intro);
     dial();
@@ -418,29 +361,18 @@ function refresh() {
       : s.symbol + " price in instance " + num(me),
   );
   put("h1", done ? "How the other worlds traded" : s.title);
+  const countdown = s.scheduled && pre && running && !reverse;
   put(
     ".sub",
     done
-      ? (t.count ? "You traded " : "You watched ") +
-          s.symbol +
-          " in " +
-          num(me) +
-          " for " +
-          s.duration +
-          ". All three opened at " +
-          price(s.base) +
-          "."
+      ? `You ${t.count ? "traded" : "watched"} ${s.symbol} in ${num(me)}. ` +
+        `The market ran for ${s.duration} of simulated time. All three opened at ${price(s.base)}.`
       : reverse
         ? "Resetting this run…"
-        : "Instance " +
-          num(me) +
-          "   ·   " +
-          s.pair +
-          "   ·   " +
-          s.duration +
-          "   ·   " +
-          (s.scheduled ? clock(pos, true) + " ET" : "Accelerated time"),
+        : `Instance ${num(me)} · ${s.pair} · ${countdown ? clock(pos, true) + " ET" : "Accelerated time"}`,
   );
+  const zone = s.scheduled ? "ET" : "UTC";
+  const marketClock = s.id === "mars" ? "Mars · 2080" : "Market time · " + zone;
   put(
     "#status",
     reverse
@@ -449,30 +381,16 @@ function refresh() {
         ? "Your final P&L"
         : !running
           ? "Paused"
-          : s.scheduled
-            ? pre
-              ? state.s.id === "nvda"
-                ? "Earnings in"
-                : "Decision in"
-              : "Close in"
-            : state.s.id === "mars"
-              ? "Mars · 2080"
-              : "Market time · UTC",
+          : countdown
+            ? s.id === "nvda" ? "Earnings in" : "Decision in"
+            : marketClock,
   );
-  put(
-    "#clock",
-    done
-      ? usd(net)
-      : s.scheduled && running && !reverse
-        ? timeLeft(pre ? state.times[0] : N)
-        : clock(pos, true),
-  );
+  put("#clock", done ? usd(net) : countdown ? timeLeft(state.times[0]) : clock(pos, true));
   $("#clock").className = done
     ? colorClass(net)
-    : pre && s.scheduled && !reverse && running
+    : countdown
       ? "hot"
       : "";
-  $("#progress").style.width = ((pos - F) * 100) / (N - F) + "%";
   put("#current", s.symbol + "   /   " + num(me));
   put("#quote", price(q));
   put("#change", pct((q / s.base - 1) * 100) + " since open");
@@ -483,8 +401,8 @@ function refresh() {
   $("#pl").className = colorClass(net);
   controls();
   renderNews();
-  const p = done ? "Replay" : running ? "Pause" : "Play";
-  if (play.getAttribute("aria-label") !== p) {
+  const p = running ? "Pause" : "Resume";
+  if (!play.firstElementChild || play.getAttribute("aria-label") !== p) {
     play.setAttribute("aria-label", p);
     play.innerHTML =
       '<svg viewBox="0 0 14 14" fill="currentColor"><path d="' +
@@ -538,7 +456,7 @@ function draw() {
       ? [0, 30, 60, 96, 132, 168, 204, 240].filter((t) => !compact || [0, 60, 132, 204].includes(t))
       : Array.from({ length: 9 }, (_, k) => k * (compact || w < 650 ? 60 : 30));
   for (const i of grid) {
-    if (i > maxT) break;
+    if (i > maxT || (!done && i === N)) break;
     const x = X(i);
     line(x, top, x, bottom, "#212f36", [1, 6]);
     label(

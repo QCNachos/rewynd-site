@@ -4,7 +4,7 @@ export const specs = [
   {
     id: "spx",
     symbol: "SPX",
-    title: "Tomorrow’s Fed rate decision",
+    title: "Fed rate decision",
     event: "FOMC decision",
     scheduled: true,
     minutes: 90,
@@ -16,10 +16,10 @@ export const specs = [
     base: 6000,
     hi: 3.2,
     lo: -3.6,
-    market: "SPX / FOMC   ·   90 minutes",
-    hero: "The Fed decides in <em>24 hours.</em>",
+    market: "SPX / FOMC",
+    hero: "The Fed decides at <em>14:00&nbsp;ET.</em>",
     intro:
-      "Step into tomorrow at 13:30 ET. Trade the S&P 500 through the 14:00 rate decision and the 14:30 press conference.",
+      "Start at 13:30 ET. Trade the S&P 500 through the rate announcement and the chair’s press conference at 14:30.",
     tip: "The Fed releases its decision at 14:00 ET. Trade before or after the news.",
     pending: "Traders are split on the next move. The Fed has yet to release its statement.",
     history: [-0.38, -0.14, -0.18, 0.2, 0.06, 0.33, 0.25, -0.14, -0.19, 0.05, 0],
@@ -82,12 +82,12 @@ export const specs = [
     base: 96000,
     hi: 7.7,
     lo: -13.5,
-    market: "BTC / USD   ·   48 hours",
+    market: "BTC / USD",
     hero: "Did Satoshi move <em>10,000 BTC?</em>",
     intro:
-      "A dormant wallet just woke up. Trade two days of Bitcoin as analysts race to trace the coins.",
+      "A dormant wallet just woke up. Trade Bitcoin as analysts race to trace the coins.",
     pending: "The transfer is visible on-chain. No one has verified who controls the wallet.",
-    tip: "Watch the market for two days. News can break at any time.",
+    tip: "Watch for clues about who controls the wallet. News can break at any time.",
     history: [1, 0.47, 1.4, 1.85, 0.73, 0.18, 0.86, 0.3, 1.04, 0.52, 0],
     cases: [
       [
@@ -147,13 +147,13 @@ export const specs = [
     duration: "30 days",
     pair: "WTI crude",
     wait: "Oil desk",
-    market: "WTI crude   ·   30 days",
+    market: "WTI crude",
     hero: "The Strait of Hormuz <em>just closed.</em>",
     intro:
-      "Tankers are stranded. Trade the next 30 days of crude oil as markets weigh dwindling reserves against a possible reopening.",
+      "Tankers are stranded. Trade crude oil as markets weigh dwindling reserves against a possible reopening.",
     pending:
       "Tankers are waiting offshore. Refineries are drawing on stored crude while negotiators meet.",
-    tip: "Follow thirty days of oil supply, inventory reports and shipping news.",
+    tip: "Watch oil inventories and shipping news for signs of a supply squeeze.",
     labels: ["Shipping", "Reserves", "Outlook"],
     history: [-4.2, -3.8, -4.5, -3.1, -3.5, -1.8, -2.1, -1.1, -0.3, -1.2, 0],
     cases: [
@@ -216,10 +216,10 @@ export const specs = [
     base: 180,
     hi: 22,
     lo: -22,
-    market: "NVDA / Earnings   ·   5 days",
+    market: "NVDA / Earnings",
     hero: "Can NVIDIA beat <em>expectations?</em>",
     intro:
-      "NVIDIA reports on Tuesday at 16:00 ET. Trade the week as chip sales, profit margins and new orders come into focus.",
+      "NVIDIA reports on Tuesday at 16:00 ET. Trade as chip sales, profit margins and new orders come into focus.",
     pending:
       "Analysts expect record data center sales. Can NVIDIA deliver enough chips to keep up?",
     tip: "Earnings arrive Tuesday at 16:00 ET. Trade the simulated market around the clock.",
@@ -276,20 +276,20 @@ export const specs = [
     event: "Mine status",
     minutes: 180 * 1440,
     seconds: 50,
-    duration: "180 sols",
+    duration: "180 days",
     pair: "Mars water / tonne",
     wait: "Colony dispatch",
     labels: ["Mine report", "Rations", "Supply"],
     base: 240,
     hi: 106,
     lo: -56,
-    market: "Mars, 2080   ·   180 sols",
+    market: "Mars, 2080",
     hero: "The ice mine has <em>gone dark.</em>",
     intro:
-      "One mine supplies half the settlement’s water. Trade water by the tonne over 180 Martian days as crews race to restore the pumps.",
+      "One mine supplies half the settlement’s water. Trade water by the tonne as crews race to restore the pumps.",
     pending:
       "The mine has stopped transmitting. Greenhouses and rocket fuel plants are bidding for the same water.",
-    tip: "One sol is one Martian day. Watch for reports from the repair crews.",
+    tip: "Watch for repair reports and changes to water rations.",
     history: [-12, -9, -11, -5, -7, -3, 1, -2, 2, -3, 0],
     cases: [
       [
@@ -337,3 +337,14 @@ export const specs = [
     ],
   },
 ];
+
+// Market time per second of uninterrupted demo playback.
+export function demoPace({ minutes, seconds }) {
+  const rate = minutes / seconds;
+  if (rate >= 1440) return Number((rate / 1440).toFixed(1)) + " days";
+  const total = Math.round(rate * 60);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor(total / 60) % 60;
+  const s = total % 60;
+  return [h && h + "h", m && m + "m", s && s + "s"].filter(Boolean).join(" ");
+}
