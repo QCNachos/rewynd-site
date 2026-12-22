@@ -51,7 +51,6 @@
             <div class="eyebrow" id="market"></div>
             <h2 id="introTitle" tabindex="-1"></h2>
             <p id="explain"></p>
-            <p id="pace">Demo speed <span></span></p>
           </div>
           <svg id="dial" viewBox="0 0 400 400" aria-hidden="true"></svg>
         </div>
@@ -62,10 +61,28 @@
           </div>
           <div class="reference">
             <strong id="reference"></strong>
-            <span>Simulated traders and positions</span>
+            <span>Simulated liquidity, participants and positions</span>
           </div>
         </div>
         <div id="choices" role="group" aria-label="Choose an instance"></div>
+        <dialog id="briefing" aria-labelledby="briefTitle" aria-describedby="briefStory briefStart">
+          <div class="brief-label">
+            <svg aria-hidden="true" width="28" height="28"><use /></svg>
+            <span id="briefWorld"></span>
+          </div>
+          <h2 id="briefTitle" tabindex="-1" autofocus></h2>
+          <p id="briefStory"></p>
+          <dl>
+            <div><dt>Open</dt><dd id="briefPrice"></dd></div>
+            <div><dt>Liquidity</dt><dd id="briefLiquidity"></dd></div>
+            <div><dt>Participants</dt><dd id="briefCount"></dd></div>
+          </dl>
+          <div class="row">
+            <button type="button">Back</button>
+            <span id="briefStart">Trading starts in <b role="timer"></b></span>
+          </div>
+          <progress aria-hidden="true"></progress>
+        </dialog>
       </div>
       <section id="session" hidden>
         <div class="heading">

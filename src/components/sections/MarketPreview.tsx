@@ -67,7 +67,7 @@ export default function MarketPreview({ markets, market, onSelect }: {
               <svg aria-hidden="true" width="24" height="24"><use href={`/training/marks.svg#${market.id}`} /></svg>
               {market.name}
             </h2>
-            <span className="text-xs font-mono text-white/60">Demo speed · 1s → {market.pace}</span>
+            <span className="text-xs font-mono text-white/60">25 parallel worlds</span>
           </div>
           <p className="mt-1 mb-4 text-sm text-white/65">{market.question}</p>
         </div>

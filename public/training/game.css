@@ -467,14 +467,15 @@ main {
   justify-content: space-between;
   gap: 8px;
 }
-.card-top { gap: 6px; font-size: 13px; color: #a5b6c3; }
-.card-top .pace {
-  margin-right: auto;
-  color: var(--ice);
-  font: 11px var(--m);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+.activity {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  color: #a5b6c3;
 }
+.activity b { color: #e0ebf3; font-weight: 600; }
+#tickets .activity { font-size: 11px; }
 .choice .micro { font-size: 12px; color: #d1dce5; }
 .snapshot strong {
   display: block;
@@ -482,7 +483,7 @@ main {
   font-size: 25px;
   letter-spacing: -0.6px;
 }
-.move { display: block; margin-top: 3px; font: 13px var(--m); }
+.move { font: 13px var(--m); }
 .snapshot svg { width: 46%; max-width: 175px; max-height: 54px; }
 .split { font-size: 12px; color: #c9d5df; }
 .balance {
@@ -501,6 +502,53 @@ main {
 .choice:hover,
 .choice:focus-visible { border-color: #c3eaff; background: #18232b; }
 .choice:hover .enter { color: #b8e8ff; }
+#briefing {
+  width: min(500px, 92vw);
+  padding: clamp(18px, 5vw, 32px);
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--ice) 10%, transparent), transparent 65%), #0e151b;
+  box-shadow: 0 24px 80px #0009;
+}
+.brief-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ice);
+  font: 12px var(--m);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+#briefTitle { outline: none; font-size: clamp(24px, 5vw, 32px); letter-spacing: -.04em; margin: 20px 0 10px; text-wrap: balance; }
+#briefStory { margin: 0; color: #c2cfd9; line-height: 1.5; font-size: 16px; text-wrap: pretty; }
+#briefing dl {
+  display: flex;
+  justify-content: space-between;
+  border-block: 1px solid #29373f;
+  padding: 16px 0;
+  margin: 22px 0 16px;
+}
+#briefing dt { color: #a5b6c3; font-size: 13px; }
+#briefing dd { font: 16px var(--m); margin: 6px 0 0; }
+#briefing .row { flex-direction: row; align-items: center; }
+#briefing button { color: #becdd8; min-height: 40px; min-width: 44px; }
+#briefing button:hover { color: white; }
+#briefStart b { color: var(--ice); font: 600 20px var(--m); }
+#briefing progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 12px;
+  border: none;
+  background: #26343e;
+  accent-color: var(--ice);
+}
+#briefing progress::-webkit-progress-bar { background: #26343e; }
+#briefing progress::-webkit-progress-value { background: var(--ice); }
+@media (max-width: 420px) {
+  .brief-label { font-size: 10px; }
+  #briefing dt { font-size: 11px; }
+  #briefing dd { font-size: 13px; }
+  #briefStory, #briefStart { font-size: 14px; }
+}
 #lobby + section[hidden] ~ footer { margin-top: 26px; }
 #stage {
   height: clamp(390px, calc(100svh - 395px), 520px);
@@ -585,8 +633,7 @@ main {
 #clock { font-size: 24px; }
 @media (max-width: 950px) {
   .choice { padding: 14px; gap: 12px; }
-  .card-top { gap: 4px; }
-  .card-top .pace { font-size: 10px; letter-spacing: 0; }
+  .choice .activity { font-size: 11px; }
   .choice strong { font-size: 20px; }
   .choice .micro, .split, .card-top { font-size: 11px; letter-spacing: 0; }
   .choose p { font-size: 13px; }
@@ -611,7 +658,8 @@ main {
   .choice { padding: 11px 13px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
   .card-top { grid-column: 1/-1; }
   .snapshot { grid-column: 1; }
-  .snapshot > span { display: flex; flex-wrap: wrap; gap: 5px; align-items: baseline; }
+  .activity { grid-column: 1/-1; }
+  #tickets article { height: auto; }
   .snapshot strong { font-size: 18px; }
   .snapshot svg { width: 38%; max-height: 35px; }
   .move { margin: 0; font-size: 11px; }
@@ -680,8 +728,7 @@ tr.mine { background: #122a3d; color: #bae6ff; }
 #events button[aria-pressed="true"] { background: #ffd17a22; border: 1px solid #ffd17a99; }
 #wire { position: relative; overflow: hidden; }
 #wire p { font-size: 16px; text-wrap: pretty; }
-#pace { margin: 16px 0 0; color: #a7b7bf; font: 12px var(--m); }
-#pace span { color: var(--ice); margin-left: 8px; }
+
 #tips { max-width: 58%; }
 #dial { animation: reveal 0.55s ease-out; }
 #dial .sweep { transform-origin: 200px 200px; animation: sweep 32s linear infinite; }
