@@ -1,8 +1,10 @@
-// Fictional starting quotes and news. A case contains the settlement headline,
-// three bulletins and twelve target returns (%) grouped four per bulletin.
+// Fictional quotes and news. openRange bounds pre-trading moves in percent.
+// Each case holds an event label, three bulletins, twelve target returns (%)
+// grouped four per bulletin, and a short recap shown only after settlement.
 export const specs = [
   {
     id: "spx",
+    openRange: 0.45,
     symbol: "SPX",
     title: "Fed rate decision",
     event: "FOMC decision",
@@ -30,6 +32,7 @@ export const specs = [
         "The chair signals more cuts if inflation keeps easing.",
         "Chip stocks lead a broad rally into the close.",
         [0.45, 0.72, 0.57, 1.06, 0.83, 1.23, 1.64, 1.46, 1.78, 2.12, 1.91, 2.27],
+        "Fed cuts 25 bp and signals more cuts could follow",
       ],
       [
         "Rates unchanged",
@@ -37,6 +40,7 @@ export const specs = [
         "The chair leaves a cut on the table for next month.",
         "Bond yields retreat and equities recover.",
         [-0.34, -0.5, -0.22, -0.61, -0.35, -0.1, 0.24, 0.09, -0.08, 0.26, 0.18, 0.39],
+        "Fed holds rates and leaves a cut on the table",
       ],
       [
         "50 bp cut",
@@ -44,6 +48,7 @@ export const specs = [
         "The chair cites a sharp slowdown in hiring. Recession fears spread.",
         "Banks lead a second wave of selling.",
         [0.92, 1.34, 1.16, 1.61, 0.72, -0.2, -0.96, -1.41, -1.07, -1.92, -2.42, -2.77],
+        "Fed cuts 50 bp as hiring slows sharply",
       ],
       [
         "25 bp hike",
@@ -51,6 +56,7 @@ export const specs = [
         "The Fed flags persistent inflation in services.",
         "Higher bond yields weigh on growth stocks.",
         [-0.82, -1.23, -0.93, -1.28, -1.71, -1.53, -1.77, -1.9, -1.66, -2.23, -1.97, -2.4],
+        "Fed hikes 25 bp as services inflation persists",
       ],
       [
         "25 bp cut",
@@ -58,6 +64,7 @@ export const specs = [
         "The chair calls this a one-time adjustment. Traders unwind bets on further cuts.",
         "A late rebound fades as yields climb.",
         [0.48, 0.71, 0.6, 0.45, 0.19, -0.51, -0.39, -0.7, -0.95, -0.72, -0.94, -1.19],
+        "Fed cuts 25 bp but calls it a one-off",
       ],
       [
         "Rates unchanged",
@@ -65,11 +72,13 @@ export const specs = [
         "The statement rules out a near-term cut.",
         "A late wave of selling hits rate-sensitive stocks.",
         [0.14, 0.28, 0.1, 0.06, -0.5, -0.82, -0.64, -0.97, -0.8, -1.32, -1.04, -1.53],
+        "Fed holds rates and rules out a near-term cut",
       ],
     ],
   },
   {
     id: "btc",
+    openRange: 1.25,
     symbol: "BTC",
     title: "Did Satoshi just move BTC?",
     event: "Wallet update",
@@ -96,6 +105,7 @@ export const specs = [
         "Traders buy back short positions as the Satoshi rumor fades.",
         "Buying accelerates as the market recovers.",
         [1.45, 2.27, 1.71, 2.76, 2.5, 3.18, 3.88, 3.41, 4.61, 4.06, 4.88, 5.35],
+        "An early miner moved the coins. Shorts cover.",
       ],
       [
         "Private transfer",
@@ -103,6 +113,7 @@ export const specs = [
         "The coins remain untouched. No exchange deposits appear.",
         "Selling slows as traders unwind hedges.",
         [-2.23, -3.41, -2.66, -3.25, -3.04, -2.25, -1.76, -2.27, -1.46, -0.95, -1.35, -0.49],
+        "Satoshi moves coins to another private wallet",
       ],
       [
         "Exchange deposit",
@@ -110,6 +121,7 @@ export const specs = [
         "Large sell orders hit the market. Leveraged longs start to unwind.",
         "A brief rebound gives way to another round of liquidations.",
         [-3.1, -4.89, -4.16, -5.24, -7.36, -8.65, -7.55, -8.06, -9.93, -9.18, -10.1, -10.88],
+        "Satoshi deposits on an exchange and longs unwind",
       ],
       [
         "Exchange deposit",
@@ -117,6 +129,7 @@ export const specs = [
         "Buyers absorb the first wave of selling. No further deposits appear.",
         "Short covering lifts prices off the lows.",
         [-2.74, -5.45, -4.38, -6.22, -5.6, -4.95, -3.15, -2.6, -3.44, -2.02, -1.19, -1.84],
+        "Buyers absorb selling after an exchange deposit",
       ],
       [
         "Private transfer",
@@ -124,6 +137,7 @@ export const specs = [
         "Another dormant wallet wakes up. Holders start reducing exposure.",
         "Traders keep selling despite the lack of exchange deposits.",
         [-1.27, -2.66, -1.75, -1.25, -2.66, -3.3, -4.02, -3.45, -5.23, -4.75, -6.13, -5.84],
+        "A second wallet stirs after a private transfer",
       ],
       [
         "False alarm",
@@ -131,11 +145,13 @@ export const specs = [
         "The miner sends part of the balance to an exchange.",
         "Selling erases the initial relief rally.",
         [1.36, 2.55, 2.11, 1.93, 0.43, -0.75, -1.2, -0.84, -1.68, -2.35, -2.06, -3.09],
+        "An early miner sends coins to an exchange",
       ],
     ],
   },
   {
     id: "wti",
+    openRange: 2.2,
     symbol: "WTI",
     title: "Oil after the Hormuz closure",
     event: "Oil supply",
@@ -163,6 +179,7 @@ export const specs = [
         "Inventories fall faster than expected, putting pressure back on refiners.",
         "A second convoy is delayed. Buyers scramble for cargoes.",
         [-2, -5, -3, -6, -3, 2, 1, 5, 8, 6, 11, 14],
+        "A second convoy stalls after a partial reopening",
       ],
       [
         "Blockade persists",
@@ -170,6 +187,7 @@ export const specs = [
         "Emergency reserve releases slow the rally for a week.",
         "Refiners bid up scarce cargoes after a second round of talks fails.",
         [5, 9, 7, 14, 10, 12, 9, 15, 21, 19, 24, 28],
+        "Two rounds of talks fail. The strait stays shut.",
       ],
       [
         "Full reopening",
@@ -177,6 +195,7 @@ export const specs = [
         "Refiners report a surprise inventory build. Oil gives up its remaining gains.",
         "Freight rates return to normal and buyers cancel emergency orders.",
         [-4, -7, -5, -8, -11, -9, -12, -10, -13, -11, -15, -14],
+        "The strait reopens and oil stockpiles grow",
       ],
       [
         "Partial reopening",
@@ -184,6 +203,7 @@ export const specs = [
         "Reserve releases cover most of the shortfall.",
         "Insurers cut premiums as more tankers make it through.",
         [-2, 1, -3, 0, 3, 1, -2, -5, -7, -4, -8, -6],
+        "Reserves cover the gap as some tankers cross",
       ],
       [
         "Blockade persists",
@@ -191,6 +211,7 @@ export const specs = [
         "Emergency stocks reach refineries sooner than expected.",
         "Fuel demand drops as airlines cut flights and truckers idle fleets.",
         [6, 9, 15, 14, 10, 8, 11, 7, 4, 7, 3, 1],
+        "The blockade holds but fuel demand falls",
       ],
       [
         "Full reopening",
@@ -198,11 +219,13 @@ export const specs = [
         "Stockpiles remain low as ports work through the backlog.",
         "A rebound in fuel demand pushes crude above its opening price.",
         [-3, -6, -3, -5, 0, 3, 1, 4, 7, 4, 9, 6],
+        "The strait reopens as fuel demand rebounds",
       ],
     ],
   },
   {
     id: "nvda",
+    openRange: 1.6,
     symbol: "NVDA",
     title: "NVIDIA earnings week",
     event: "Earnings",
@@ -231,6 +254,7 @@ export const specs = [
         "New cooling systems cost more than expected. NVIDIA cuts its gross margin forecast.",
         "A cloud provider delays a major GPU order until next quarter.",
         [6, 8.6, 6.8, 9, 5, 1, -3, -1, -6, -4, -8, -10],
+        "Sales beat estimates but NVIDIA cuts margin guidance",
       ],
       [
         "In line",
@@ -238,6 +262,7 @@ export const specs = [
         "Cheaper packaging lifts gross margins above guidance.",
         "Two cloud providers double their orders for the new chips.",
         [-2, -3, -1.5, -2, 1, 4, 3, 7, 9, 8, 12, 14],
+        "Sales meet estimates and cloud orders double",
       ],
       [
         "Revenue miss",
@@ -245,6 +270,7 @@ export const specs = [
         "NVIDIA pays a premium for memory, cutting into margins.",
         "A major buyer shifts part of its order to a rival supplier.",
         [-6, -8, -5, -7, -11, -9, -13, -12, -16, -14, -18, -17],
+        "Memory shortages push sales 6% below estimates",
       ],
       [
         "Revenue beat",
@@ -252,6 +278,7 @@ export const specs = [
         "Factory yields improve and gross margins climb two points.",
         "A cloud provider reserves the next six months of production.",
         [5, 9, 6, 8, 12, 10, 13, 11, 15, 14, 18, 17],
+        "Sales beat forecasts and margins climb",
       ],
       [
         "In line",
@@ -259,6 +286,7 @@ export const specs = [
         "Discounts on older chips bring margins below guidance.",
         "A wave of orders for the new chips offsets some of the slowdown.",
         [-1, 2, 1, -2, -4, -8, -6, -9, -6, -4, -5, -3],
+        "Sales meet estimates but discounts hurt margins",
       ],
       [
         "Revenue miss",
@@ -266,11 +294,13 @@ export const specs = [
         "Profit margins hold steady. The delayed chips are already in transit.",
         "The largest customer confirms delivery and places a second order.",
         [-5, -9, -8, -10, -5, -2, -4, 1, 4, 3, 7, 9],
+        "Sales miss by 4% but a major buyer reorders",
       ],
     ],
   },
   {
     id: "mars",
+    openRange: 4,
     symbol: "H₂O",
     title: "Water on Mars",
     event: "Mine status",
@@ -298,6 +328,7 @@ export const specs = [
         "The colony halts rocket fuel production and diverts water to homes.",
         "A second cave-in destroys the backup pumps. Water auctions draw record bids.",
         [18, 41, 35, 55, 34, 26, 38, 32, 60, 51, 78, 89],
+        "A second cave-in destroys the backup pumps",
       ],
       [
         "Power restored",
@@ -305,6 +336,7 @@ export const specs = [
         "The colony lifts water restrictions as storage tanks refill.",
         "The mine hits a shallow ice seam. Output doubles and water prices tumble.",
         [-13, -22, -14, -19, -25, -19, -30, -28, -36, -33, -45, -42],
+        "Power returns and a new ice seam doubles output",
       ],
       [
         "Partial restart",
@@ -312,6 +344,7 @@ export const specs = [
         "Greenhouses cut their water use by a third, easing pressure on reserves.",
         "The supply ship lands early. Engineers bring all six pumps back online.",
         [16, 11, 23, 28, 18, 8, 17, 12, -6, -3, -14, -11],
+        "Parts arrive early and all six pumps restart",
       ],
       [
         "Shaft collapse",
@@ -319,6 +352,7 @@ export const specs = [
         "Rationing cuts demand while crews drill a bypass.",
         "The bypass reaches clean ice. Pumps are running at full capacity again.",
         [22, 34, 28, 44, 31, 22, 30, 17, 4, 7, -6, -18],
+        "Crews bypass the collapse and restore output",
       ],
       [
         "Power restored",
@@ -326,6 +360,7 @@ export const specs = [
         "Water restrictions return after a silo springs a leak.",
         "A dust storm cuts solar output. The mine shuts down for a second time.",
         [-18, -9, -21, -16, -3, 11, 4, 18, 36, 24, 43, 51],
+        "Power returns until a dust storm halts the mine",
       ],
       [
         "Partial restart",
@@ -333,6 +368,7 @@ export const specs = [
         "A new recycling unit saves enough water to end household rationing.",
         "A passenger ship arrives with 400 settlers. Demand rises faster than supply.",
         [19, 29, 17, 22, 12, -5, 1, -7, 9, 6, 17, 28],
+        "Only three drills restart as 400 settlers arrive",
       ],
     ],
   },

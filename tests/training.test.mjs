@@ -1,9 +1,30 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { F, N, create, advance, order, openProfit, quoteAt } from "../public/training/market.mjs";
+import { F, FORK, N, create, advance, order, openProfit, quoteAt, marketReturn } from "../public/training/market.mjs";
 import { demoPace, specs } from "../public/training/scenarios.mjs";
 
 for (const spec of specs) {
+  test(`${spec.id}: distinct openings branch from one reference before any outcomes exist`, () => {
+    const run = create(spec);
+    assert.equal(run.releases, null);
+    const openings = run.lines.map((path, id) => {
+      assert.deepEqual(path.slice(0, FORK + 1), run.lines[0].slice(0, FORK + 1));
+      assert.equal(quoteAt(run, id, FORK), spec.base);
+      assert.ok(Math.abs(path[F]) <= spec.openRange);
+      assert.equal(marketReturn(run, id), 0);
+      const { traders, longPct } = run.activity[id];
+      assert.ok(Number.isInteger(traders) && traders > 0);
+      assert.ok(Number.isInteger(longPct) && longPct > 0 && longPct < 100);
+      return quoteAt(run, id);
+    });
+    assert.equal(new Set(openings).size, 25);
+    assert.equal(new Set(run.ids).size, 3);
+    const moves = run.ids.map((id) => run.lines[id][F] / spec.openRange);
+    assert.ok(moves.some((v) => v < -0.5));
+    assert.ok(moves.some((v) => v > 0.5));
+    assert.ok(moves.some((v) => Math.abs(v) < 0.2));
+  });
+
   test(`${spec.id}: outcomes stay hidden until the release and all 25 paths settle`, () => {
     const run = create(spec);
     const [first, second, third] = run.times;
@@ -11,14 +32,14 @@ for (const spec of specs) {
     if (spec.scheduled) assert.equal(first, 120);
     assert.equal(run.lines.length, 25);
     assert.equal(order(run, 1), false);
-    run.me = 1;
+    run.me = run.ids[1];
     run.running = true;
     const msPerTick = (spec.seconds * 1000) / (N - F);
-    for (const path of run.lines) {
-      assert.deepEqual(path.slice(0, F + 1), run.lines[0].slice(0, F + 1));
+    const histories = run.lines.map((path) => {
       assert.equal(path.length, first + 1);
-    }
-    assert.equal(quoteAt(run, run.me), spec.base);
+      return path.slice(0, F + 1);
+    });
+    const openings = run.lines.map((_, id) => quoteAt(run, id));
     advance(run, (first - F) * msPerTick - 1);
     assert.equal(run.releases, null);
     advance(run, 1);
@@ -28,10 +49,32 @@ for (const spec of specs) {
     advance(run, spec.seconds * 1000);
     assert.ok(run.done);
     assert.equal(run.pos, N);
+    for (const [id, path] of run.lines.entries()) {
+      assert.deepEqual(path.slice(0, F + 1), histories[id]);
+      assert.equal(quoteAt(run, id, F), openings[id]);
+      assert.equal(marketReturn(run, id), (quoteAt(run, id) / openings[id] - 1) * 100);
+      assert.ok(run.releases[id][5].length > 0);
+    }
     assert.equal(run.trade.realized, 0);
     assert.equal(order(run, -1), false);
   });
 }
+
+test("a position uses the selected opening quote and measures profit only after the fill", () => {
+  const run = create(specs[0]);
+  run.me = run.ids.find((id) => run.lines[id][F] > 0.2);
+  const opening = quoteAt(run, run.me);
+  assert.ok(opening > run.s.base);
+  run.running = true;
+  assert.ok(order(run, 1));
+  assert.equal(run.trade.entry, opening);
+  assert.equal(openProfit(run), 0);
+  // Returning to the shared reference is a loss for this long.
+  run.lines[run.me][F + 1] = 0;
+  advance(run, (1000 * run.s.seconds) / (N - F));
+  assert.equal(openProfit(run), Math.round(100000 * (run.s.base / opening - 1)) / 100);
+  assert.ok(openProfit(run) < 0);
+});
 
 test("long, flip and automatic close use the displayed quotes and settle only once", () => {
   const run = create(specs[0]);
