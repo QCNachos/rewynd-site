@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>How the Rewynd protocol works | Rewynd</title>
+    <meta name="description" content="Follow one synthetic market from a creator’s scenario to the last trade. Explore how price formation, collateral and settlement fit together." />
+    <link rel="icon" href="/favicon-32.png" />
+    <link rel="stylesheet" href="/protocol/guide.css" />
+    <script defer src="/protocol/guide.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#overview">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Rewynd home">
+          <svg aria-hidden="true" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.9">
+            <path d="M8 4H19A6.5 6.5 0 0 1 19 17H15L24 24M5 24V11H17" />
+            <path d="M8 0L0 4L8 8Z" fill="currentColor" stroke="none" />
+          </svg>
+          REWYND
+        </a>
+        <span class="label">Protocol guide</span>
+        <a class="home" href="/">Back to site</a>
+      </div>
+    </header>
+
+    <div class="wrap layout">
+      <nav aria-label="On this page">
+        <p class="label">On this page</p>
+        <ol>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#creation">Market creation</a></li>
+          <li><a href="#pricing">Price formation</a></li>
+          <li><a href="#execution">Orders &amp; funding</a></li>
+          <li><a href="#settlement">Settlement</a></li>
+          <li><a href="#verification">Trust &amp; verification</a></li>
+        </ol>
+        <a class="demo" href="/play#spx">Try the Fed demo</a>
+      </nav>
+
+      <main>
+        <section id="overview">
+          <p class="label kicker">Synthetic world markets</p>
+          <h1>How Rewynd works</h1>
+          <p class="lead">Rewynd is building an exchange where traders go long or short on assets inside simulated worlds. The scenario shapes the market. Traders decide when to enter, how much to risk and when to exit.</p>
+          <p class="status"><strong>In development.</strong> The <a href="/play#spx">browser demo</a> uses scripted scenarios, simulated fills and virtual funds. The exchange described here is designed for real collateral and settlement on Solana.</p>
+
+          <figure>
+            <figcaption>
+              <strong>One rate cut, two market reactions</strong>
+              <span class="label">Illustrative · SPX indexed to 100</span>
+            </figcaption>
+            <svg class="chart" viewBox="0 0 640 208" fill="none" role="img" aria-labelledby="plot-title plot-desc">
+              <title id="plot-title">Two hypothetical markets after a quarter-point rate cut</title>
+              <desc id="plot-desc">Both markets start at 100. Prices diverge after the same cut. The index closes at 104 with encouraging guidance and at 97 with a warning about growth.</desc>
+              <defs>
+                <linearGradient id="fork">
+                  <stop stop-color="#42f5ab" stop-opacity="0" />
+                  <stop offset="1" stop-color="#42f5ab" stop-opacity=".09" />
+                </linearGradient>
+              </defs>
+              <path stroke="#263036" stroke-dasharray="3 5" d="M12 38H568M12 110H568M12 164H568" />
+              <path fill="url(#fork)" d="M208 110L220 80 231 89 245 77 256 81 273 72 290 87 302 86 314 95 327 79 344 83 357 66 371 74 390 57 404 62 420 45 438 54 452 48 466 52 480 43 494 49 505 40 520 51 535 47 550 52 568 38V110Z" />
+              <path stroke="#8e9aa6" stroke-dasharray="4 4" d="M208 35V192" />
+              <g stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <path stroke="#bcc6d1" d="M12 105L26 110 38 100 48 108 64 104 79 116 92 114 104 119 118 105 127 111 140 100 155 105 166 99 179 108 190 103 208 110" />
+                <path stroke="#42f5ab" d="M208 110L220 80 231 89 245 77 256 81 273 72 290 87 302 86 314 95 327 79 344 83 357 66 371 74 390 57 404 62 420 45 438 54 452 48 466 52 480 43 494 49 505 40 520 51 535 47 550 52 568 38" />
+                <path stroke="#ff89aa" d="M208 110L220 93 231 100 242 94 259 119 271 110 283 122 294 119 310 139 324 136 335 145 349 137 364 142 376 126 393 130 405 122 416 131 431 128 443 143 457 147 471 140 485 157 496 152 515 167 531 159 542 168 556 156 568 164" />
+              </g>
+              <circle cx="208" cy="110" r="5" fill="white" />
+              <circle cx="568" cy="38" r="4" fill="#42f5ab" />
+              <circle cx="568" cy="164" r="4" fill="#ff89aa" />
+              <g fill="#bfccd3" font-size="16">
+                <text x="208" y="22" text-anchor="middle">Fed cuts rates by 25 bp</text>
+                <text x="586" y="43" fill="#42f5ab">104</text>
+                <text x="586" y="115">100</text>
+                <text x="586" y="169" fill="#ff89aa">97</text>
+                <text x="12" y="198">Shared history</text>
+                <text x="568" y="198" text-anchor="end">Close</text>
+              </g>
+            </svg>
+            <div class="legend">
+              <span><b>A &nbsp;+4%</b> More cuts appear likely</span>
+              <span><b>B &nbsp;−3%</b> The Fed warns of weaker growth</span>
+            </div>
+          </figure>
+          <p>A trader correctly anticipates a rate cut and buys ten synthetic index units at 100. At the closing prices above, the same position earns <strong>40</strong> in world A and loses <strong>30</strong> in world B, before costs. A trader who sells during B’s initial rally can still finish ahead.</p>
+          <p>That is the distinction between trading an event’s probability and trading its financial consequences. Each world has its own prices and positions. A synthetic index position gives exposure only to that world, with no ownership of the underlying stocks.</p>
+        </section>
+
+        <section id="creation">
+          <p class="label kicker">02 / Market creation</p>
+          <h2>Who sets the starting conditions?</h2>
+          <p>The creator defines the assets, starting history, simulation clock and event rules. A market might compress months of historical trading into one session, or start with an imagined economy such as a water market on Mars.</p>
+          <dl>
+            <dt>Scenario</dt>
+            <dd>Scheduled releases can appear on the world’s calendar. Surprises become visible when the news arrives. The simulation uses these events to update its price targets.</dd>
+            <dt>Vault</dt>
+            <dd>The creator commits starting liquidity. The vault accounts for cash, synthetic inventory and outstanding claims. Trader deposits and subsequent fills change what the vault can support.</dd>
+            <dt>Incentives</dt>
+            <dd>The proposed creator model shares a portion of trading fees with the creator. A busy market can generate fees while still losing seed capital if trader claims consume the reserve.</dd>
+          </dl>
+          <p>Traders see the evolving market and news feed. The future path stays hidden. A countdown to the next session tells traders when it opens. It says nothing about when the current market will end.</p>
+        </section>
+
+        <section id="pricing">
+          <p class="label kicker">03 / Price formation</p>
+          <h2>What moves the price?</h2>
+          <p>A real-world index has an external price feed. A fictional economy has no such reference. Rewynd’s <strong>Synthetic Autonomous Market Maker (SAMM)</strong> connects a scenario’s intended direction to the trades the vault can support.</p>
+          <ol class="steps">
+            <li><strong>Set a target range.</strong> The simulation translates the scenario, recent events and volatility into a range of prices for the next interval.</li>
+            <li><strong>Observe trades.</strong> Orders move the market along a pricing curve. Buying can carry the price toward a higher target. Selling can push it away.</li>
+            <li><strong>Check capacity.</strong> The controller considers inventory, outstanding claims and cash before acting. It can trade against the curve, adjust available liquidity or hold back.</li>
+          </ol>
+          <p>Suppose the target range moves to 103–105 while the market trades at 100. If buying already pushes the price to 104, the controller has little reason to intervene. If the vault can support a move only to 102, the market can stay below the range.</p>
+          <p class="note"><strong>Three different prices.</strong> The target guides the controller. The mark values an open position. The fill is the price a trader actually receives for a particular order.</p>
+        </section>
+
+        <section id="execution">
+          <p class="label kicker">04 / Orders &amp; funding</p>
+          <h2>What does a trade cost?</h2>
+          <p>A trader can trade against liquidity supplied by the vault without waiting for an equal and opposite order. When a trader buys from the curve, cash enters the vault and synthetic units go to the trader. Selling those units back draws cash out.</p>
+          <p>The engine checks the quote, available balances and risk limits. The curve prices successive units at different levels. A larger order can therefore move the market and get a worse average price. The trade can fail if it exceeds the trader’s slippage limit or available capacity.</p>
+          <div class="example">
+            <p class="label">Illustrative long · 10 units</p>
+            <table aria-label="Worked example of net trading profit in quote units">
+              <tbody>
+                <tr><th scope="row">Entry at an average of 100.20</th><td>−1,002.00</td></tr>
+                <tr><th scope="row">Exit at an average of 104.00</th><td>+1,040.00</td></tr>
+                <tr><th scope="row">Trading fees at 0.10% per fill</th><td>−2.04</td></tr>
+                <tr><th scope="row">Funding paid</th><td>−0.50</td></tr>
+                <tr><th scope="row">Net profit</th><td>+35.46</td></tr>
+              </tbody>
+            </table>
+            <small>Hypothetical fees and funding, rounded to two decimals. The entry price already includes the 0.20 difference from the initial mark.</small>
+          </div>
+          <p><strong>Funding</strong> is a periodic transfer between traders. In the matched funding design, the more crowded side pays the other side on the exposure they have in common. Funding can change direction during a session.</p>
+          <p>For example, if eligible longs total 80,000 and shorts total 20,000, a 0.01% transfer applies to 20,000. Longs collectively pay 2 and shorts collectively receive 2, allocated in proportion to position size on each side.</p>
+        </section>
+
+        <section id="settlement">
+          <p class="label kicker">05 / Settlement</p>
+          <h2>Where do payouts come from?</h2>
+          <p>The market has a finite pool of collateral. Funds reserved for other obligations must be set aside before calculating what is available to pay traders. When a long position gains value, the vault owes more to that trader. A short position can offset some of the increase. If total long exposure exceeds short exposure, the remaining obligation can grow as prices rise.</p>
+          <p>The design checks coverage <strong>before accepting a price move</strong>. At the close, the goal is to freeze the final accepted mark, calculate all remaining claims for that asset together, deduct applicable fees and reconcile payouts to the vault balance.</p>
+          <div class="example lab">
+            <p class="label">Coverage test · simplified model</p>
+            <h3>How far can this market move?</h3>
+            <p>Start at 100 with ten units long, five short and 1,600 in available cash. Each short posted 100 per unit in collateral and sold at 100. Hold positions fixed and ignore fees, funding and extra reserves.</p>
+            <div id="controls" hidden>
+              <label for="price">Proposed mark <output id="mark" for="price">140</output></label>
+              <input id="price" type="range" min="80" max="160" value="140" />
+            </div>
+            <noscript>The figures below use a proposed mark of 140.</noscript>
+            <div class="claims">
+              <span>Long claims <b id="long">1,400</b></span>
+              <span>Short claims <b id="short">300</b></span>
+              <span>Total owed <b id="total">1,700</b></span>
+            </div>
+            <p id="result" role="status">At 140, claims exceed cash by 100. The highest covered mark is 120.</p>
+            <details>
+              <summary>Show the arithmetic</summary>
+              <p>At mark <i>P</i>, longs claim 10 × P. Each short unit returns the posted 100 plus its sale proceeds of 100, less the cost of buying back at P. Across the slider range, shorts claim 5 × (200 − P).</p>
+              <p>Total claims equal 1,000 + 5 × P. With 1,600 available, the upper limit is (1,600 − 1,000) ÷ 5 = 120. There, longs receive 1,200 and shorts receive 400. These amounts include returned capital.</p>
+            </details>
+          </div>
+          <p>This example assumes that the short positions remain open and fully collateralized. It tests a fixed set of positions at one mark. An executable quote also depends on how the order changes positions, reserves and price. A covered vault can still have very little depth for the next sale.</p>
+        </section>
+
+        <section id="verification">
+          <p class="label kicker">06 / Trust &amp; verification</p>
+          <h2>What can a reviewer verify?</h2>
+          <p>The simulation runs off-chain. The Rust engine processes orders and updates market state. Rewynd has developed Solana program instructions for vault operations, target commitments and finalization. End-to-end settlement with real funds remains in development.</p>
+          <dl>
+            <dt>Scenario integrity</dt>
+            <dd>In the proposed commit–reveal process, the operator publishes a hash of a hidden target before using it. After disclosure, reviewers can recompute the hash and check the order of commitments. A match establishes consistency with the recorded input. It leaves the choice of that input open to scrutiny.</dd>
+            <dt>Execution</dt>
+            <dd>Reviewers need the ordered events, quotes, fills and rejected orders to replay a market. They should check how the engine handles stale quotes and a rush of traders trying to exit on the same side.</dd>
+            <dt>Settlement</dt>
+            <dd>For the same frozen positions and balances, the engine and Solana program should agree on every payout, fee and rounding remainder. A difference is a release blocker for real funds.</dd>
+          </dl>
+          <p class="note"><strong>What remains open.</strong> The operator still matters for scenario selection, ordering and availability. Production readiness requires independent security review, stress testing and evidence that settlement agrees across implementations. The browser demo illustrates the trading experience only.</p>
+        </section>
+        <footer><span>Rewynd · Protocol design · December 2026</span><a href="#top">Back to top</a></footer>
+      </main>
+    </div>
+  </body>
+</html>
