@@ -1,6 +1,7 @@
 // Fictional quotes and news. openRange bounds pre-trading moves in percent.
 // Each case holds an event label, three bulletins, twelve target returns (%)
 // grouped four per bulletin, and a short recap shown only after settlement.
+// Paces are listed in card order. Values are seconds of active playback.
 export const specs = [
   {
     id: "spx",
@@ -10,7 +11,7 @@ export const specs = [
     event: "FOMC decision",
     scheduled: true,
     minutes: 90,
-    seconds: 27,
+    secondsByPace: { fast: 27, slow: 90, steady: 54 },
     duration: "90 minutes",
     pair: "S&P 500",
     wait: "Fed watch",
@@ -83,7 +84,7 @@ export const specs = [
     title: "Did Satoshi just move BTC?",
     event: "Wallet update",
     minutes: 2880,
-    seconds: 36,
+    secondsByPace: { slow: 96, fast: 36, steady: 60 },
     duration: "48 hours",
     pair: "BTC / USD",
     wait: "On-chain watch",
@@ -159,7 +160,7 @@ export const specs = [
     hi: 34,
     lo: -19,
     minutes: 43200,
-    seconds: 45,
+    secondsByPace: { steady: 72, slow: 108, fast: 45 },
     duration: "30 days",
     pair: "WTI crude",
     wait: "Oil desk",
@@ -231,7 +232,7 @@ export const specs = [
     event: "Earnings",
     scheduled: true,
     minutes: 7200,
-    seconds: 40,
+    secondsByPace: { fast: 40, steady: 72, slow: 100 },
     duration: "5 days",
     pair: "NVIDIA",
     wait: "Earnings watch",
@@ -305,7 +306,7 @@ export const specs = [
     title: "Water on Mars",
     event: "Mine status",
     minutes: 180 * 1440,
-    seconds: 50,
+    secondsByPace: { slow: 120, fast: 50, steady: 80 },
     duration: "180 days",
     pair: "Mars water / tonne",
     wait: "Colony dispatch",
@@ -375,9 +376,15 @@ export const specs = [
 ];
 
 // Market time per second of uninterrupted demo playback.
-export function demoPace({ minutes, seconds }) {
-  const rate = minutes / seconds;
-  if (rate >= 1440) return Number((rate / 1440).toFixed(1)) + " days";
+export function demoPace({ minutes, secondsByPace }, pace = null) {
+  if (pace) return formatPace(minutes / secondsByPace[pace]);
+  const slow = formatPace(minutes / secondsByPace.slow);
+  const fast = formatPace(minutes / secondsByPace.fast);
+  return slow.replace(/ days$/, "") + "–" + fast;
+}
+
+function formatPace(rate) {
+  if (rate >= 1440) return Number((rate / 1440).toFixed(2)) + " days";
   const total = Math.round(rate * 60);
   const h = Math.floor(total / 3600);
   const m = Math.floor(total / 60) % 60;

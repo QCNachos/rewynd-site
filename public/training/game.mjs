@@ -259,11 +259,13 @@ function showChoices() {
     const q = quoteAt(state, id, F);
     const move = (q / s.base - 1) * 100;
     const { traders, longPct } = activity[id];
+    const pace = state.paces[id];
     const card = document.createElement("button");
     card.className = "choice";
     card.innerHTML = `
       <span class="card-top">
         <span class="micro">Instance ${num(id)}</span>
+        <span class="pace">${pace}</span>
         <span>${traders} traders</span>
       </span>
       <span class="snapshot ${colorClass(move)}">
@@ -386,7 +388,7 @@ function refresh() {
         `The market ran for ${s.duration} of simulated time. Returns use each world’s opening price.`
       : reverse
         ? "Resetting this run…"
-        : `Instance ${num(me)} · ${s.pair} · ${countdown ? clock(pos, true) + " ET" : "Accelerated time"}`,
+        : `Instance ${num(me)} · ${s.pair} · ${countdown ? clock(pos, true) + " ET" : "1s → " + demoPace(s, state.paces[me])}`,
   );
   const zone = s.scheduled ? "ET" : "UTC";
   const marketClock = s.id === "mars" ? "Mars · 2080" : "Market time · " + zone;

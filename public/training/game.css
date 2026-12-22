@@ -467,7 +467,14 @@ main {
   justify-content: space-between;
   gap: 8px;
 }
-.card-top { font-size: 13px; color: #a5b6c3; }
+.card-top { gap: 6px; font-size: 13px; color: #a5b6c3; }
+.card-top .pace {
+  margin-right: auto;
+  color: var(--ice);
+  font: 11px var(--m);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
 .choice .micro { font-size: 12px; color: #d1dce5; }
 .snapshot strong {
   display: block;
@@ -578,6 +585,8 @@ main {
 #clock { font-size: 24px; }
 @media (max-width: 950px) {
   .choice { padding: 14px; gap: 12px; }
+  .card-top { gap: 4px; }
+  .card-top .pace { font-size: 10px; letter-spacing: 0; }
   .choice strong { font-size: 20px; }
   .choice .micro, .split, .card-top { font-size: 11px; letter-spacing: 0; }
   .choose p { font-size: 13px; }

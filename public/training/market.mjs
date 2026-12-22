@@ -48,6 +48,11 @@ export function create(s) {
     candidates.find((i) => Math.abs(levels[i]) < 0.2),
     candidates.find((i) => levels[i] > 0.5),
   ].sort((a, b) => a - b);
+  // The three featured worlds always offer one of each pace, regardless of
+  // their randomized IDs. The other paths also vary in how they react to news.
+  const options = Object.keys(s.secondsByPace);
+  const paces = levels.map((_, i) => options[i % options.length]);
+  ids.forEach((id, slot) => { paces[id] = options[slot]; });
   const activity = levels.map((v) => {
     const traders = 65 + Math.floor(random() * 176);
     const longs = Math.round(traders * (0.5 + v * 0.12 + jitter() * 0.14));
@@ -63,7 +68,7 @@ export function create(s) {
             F + 96 + Math.floor(random() * 19),
             F + 142 + Math.floor(random() * 14),
           ];
-  const lines = levels.map((level) => {
+  const lines = levels.map((level, id) => {
     const p = common.slice(),
       targets = [];
     const opening = level * s.openRange;
@@ -72,12 +77,16 @@ export function create(s) {
       opening * ((i + 1) / 6) + jitter() * s.openRange * 0.55,
     );
     bridge(p, [...leadIn, opening], F, s.openRange * 0.22);
+    // Slow sessions consolidate around the opening quote before the news.
+    const pace = paces[id];
+    const noise = { fast: 1, steady: 0.6, slow: 0.24 }[pace];
     let v = opening;
     for (let n = 0; n < 6; n++) {
       v = 0.68 * v + jitter() * span * 0.075;
-      targets.push(v - (s.symbol === "BTC" ? 0.13 * (n + 1) : 0));
+      const drift = s.symbol === "BTC" ? 0.13 * (n + 1) : 0;
+      targets.push(opening + (v - drift - opening) * noise);
     }
-    bridge(p, targets, times[0], span * 0.026);
+    bridge(p, targets, times[0], span * 0.026 * noise);
     return p;
   });
   return {
@@ -85,6 +94,7 @@ export function create(s) {
     lines,
     times,
     ids,
+    paces,
     activity,
     me: null,
     reveal: 0,
@@ -97,6 +107,35 @@ export function create(s) {
     selected: -1,
   };
 }
+
+// Keep the scripted price at each bulletin boundary, but vary how we reach it.
+function reaction(p, targets, end, span, pace, first) {
+  const start = p.at(-1);
+  const close = targets.at(-1);
+  const length = end - p.length + 1;
+  if (pace === "slow" && first) {
+    // A surprise, a partial retracement, then a narrow range until the update.
+    const direction = Math.sign(targets[0] - start) || 1;
+    const jump = Math.max(Math.abs(close - start) * 1.35, span * (0.12 + random() * 0.05));
+    const peak = start + direction * jump;
+    segment(p, [peak], 3, span * 0.012);
+    segment(p, [close], Math.round(length * 0.24), span * 0.016);
+    bridge(p, [close, close, close], end, span * 0.009);
+  } else if (pace === "slow") {
+    // Later bulletins reprice more gradually and leave time to trade the range.
+    segment(p, [close], Math.round(length * (0.32 + random() * 0.4)), span * 0.013);
+    bridge(p, [close, close], end, span * 0.009);
+  } else if (pace === "steady") {
+    // Follow the broader move, smoothing out the smaller scripted reversals.
+    bridge(p, targets.map((v, i) => {
+      const trend = start + (close - start) * (i + 1) / targets.length;
+      return v * 0.4 + trend * 0.6;
+    }), end, span * 0.016);
+  } else {
+    bridge(p, targets, end, span * 0.029);
+  }
+}
+
 // Draw outcomes only at release time, independently of the opening conditions.
 function announce(state) {
   const { s, lines, ids } = state,
@@ -121,10 +160,10 @@ function announce(state) {
     );
     [...state.times.slice(1), N].forEach((end, n) => {
       const z = targets.slice(n * 4, n * 4 + 4);
-      if (n === 0 && s.symbol !== "WTI" && s.symbol !== "H₂O") {
+      if (n === 0 && state.paces[i] === "fast" && s.symbol !== "WTI" && s.symbol !== "H₂O") {
         segment(p, [z.shift()], 3, span * 0.022);
       }
-      bridge(p, z, end, span * 0.029);
+      reaction(p, z, end, span, state.paces[i], n === 0);
     });
   });
 }
@@ -160,7 +199,9 @@ export function order(state, side) {
 
 export function advance(state, elapsedMs) {
   if (!state.running || state.done) return;
-  state.pos = Math.min(N, state.pos + (elapsedMs * (N - F)) / (1000 * state.s.seconds));
+  // One simulated clock keeps the comparison aligned to the same news markers.
+  const seconds = state.s.secondsByPace[state.paces[state.me]];
+  state.pos = Math.min(N, state.pos + (elapsedMs * (N - F)) / (1000 * seconds));
   // Avoid drifting just below a scheduled release after fractional animation frames.
   if (Math.abs(state.pos - Math.round(state.pos)) < 1e-7) state.pos = Math.round(state.pos);
   if (!state.releases && state.pos >= state.times[0]) announce(state);
