@@ -1,6 +1,7 @@
 import { artwork } from "./artwork.mjs";
 import { F, FORK, N, value, create, empty, advance, order, quoteAt, openProfit, marketReturn } from "./market.mjs";
 import { demoPace, specs } from "./scenarios.mjs";
+import { scheduleInvite, cancelInvite } from "./invite.mjs";
 const tabs = specs.map((s) => s.id);
 
 const $ = (q) => document.querySelector(q),
@@ -113,6 +114,7 @@ function lastEvent() {
   return state.times.filter((t) => t <= state.pos).length - 1;
 }
 function selectEvent(j) {
+  cancelInvite();
   state.selected = j === state.selected ? -1 : j;
   refresh();
 }
@@ -701,6 +703,7 @@ function tick(ts) {
     if (state.done) {
       state.selected = -1;
       state.reveal = reduced.matches ? 1 : 0;
+      scheduleInvite();
     }
   }
   refresh();
@@ -708,6 +711,7 @@ function tick(ts) {
 }
 function begin() {
   if (held || state.me === null || reverse) return;
+  cancelInvite();
   reverse = held = true;
   state.selected = -1;
   hold.classList.add("down");
@@ -771,6 +775,7 @@ play.onclick = () => {
 };
 function switchTo(i) {
   if (i === index) return;
+  cancelInvite();
   if (reverse) reset();
   index = i;
   state = worlds[index];
@@ -778,6 +783,7 @@ function switchTo(i) {
 }
 function compare() {
   if (!state.done) return;
+  cancelInvite();
   const { s, me, lines, releases } = state;
   put("#panelTitle", s.symbol + " · 25 parallel instances");
   put("#caption", "Each return starts at that world’s opening price. Your instance is highlighted.");
