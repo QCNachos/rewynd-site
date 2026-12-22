@@ -12,7 +12,8 @@ for (const spec of specs) {
       assert.equal(quoteAt(run, id, FORK), spec.base);
       assert.ok(Math.abs(path[F]) <= spec.openRange);
       assert.equal(marketReturn(run, id), 0);
-      const { traders, longPct } = run.activity[id];
+      const { traders, liquidity, longPct } = run.activity[id];
+      assert.ok(Number.isInteger(liquidity) && liquidity > 0);
       assert.ok(Number.isInteger(traders) && traders > 0);
       assert.ok(Number.isInteger(longPct) && longPct > 0 && longPct < 100);
       return quoteAt(run, id);
@@ -25,7 +26,7 @@ for (const spec of specs) {
     assert.ok(moves.some((v) => Math.abs(v) < 0.2));
   });
 
-  for (const [slot, pace] of Object.keys(spec.secondsByPace).entries()) {
+  for (const pace of Object.keys(spec.secondsByPace)) {
     test(`${spec.id}: ${pace} card keeps news hidden and settles at the selected pace`, () => {
       const run = create(spec);
       const [first, second, third] = run.times;
@@ -33,7 +34,7 @@ for (const spec of specs) {
       if (spec.scheduled) assert.equal(first, 120);
       assert.equal(run.lines.length, 25);
       assert.equal(order(run, 1), false);
-      run.me = run.ids[slot];
+      run.me = run.ids.find((id) => run.paces[id] === pace);
       assert.equal(run.paces[run.me], pace);
       run.running = true;
       const durationMs = spec.secondsByPace[pace] * 1000;
@@ -122,19 +123,20 @@ test("long, flip and automatic close use the displayed quotes and settle only on
   );
 });
 
-test("preview speeds describe the market time per second of demo playback", () => {
-  assert.deepEqual(
-    Object.fromEntries(specs.map((spec) => [spec.id, demoPace(spec, "fast")])),
-    { spx: "3m 20s", btc: "1h 20m", nvda: "3h", wti: "16h", mars: "3.6 days" },
-  );
+test("every market offers three hidden paces and an opening brief", () => {
+  assert.equal(demoPace.briefingSeconds, 10);
   for (const spec of specs) {
     const { fast, steady, slow } = spec.secondsByPace;
     assert.ok(0 < fast && fast < steady && steady < slow && slow <= 120);
-    assert.deepEqual(Object.keys(spec.secondsByPace).sort(), ["fast", "slow", "steady"]);
+    assert.ok(spec.briefing.story);
+    const run = create(spec);
+    const byPrice = [...run.ids].sort((a, b) => quoteAt(run, a) - quoteAt(run, b));
+    const headlines = byPrice.map((id) => run.activity[id].headline);
+    assert.deepEqual(headlines, spec.briefing.headlines);
+    assert.equal(new Set(headlines).size, 3);
+    assert.deepEqual(run.ids.map((id) => run.paces[id]).sort(), ["fast", "slow", "steady"]);
   }
-  assert.equal(demoPace(specs[0]), "1m–3m 20s");
   const mars = specs.find((spec) => spec.id === "mars");
-  assert.equal(demoPace(mars), "1.5–3.6 days");
   assert.equal(mars.duration, "180 days");
   assert.equal(mars.minutes / 1440, 180);
 });

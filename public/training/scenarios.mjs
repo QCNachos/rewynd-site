@@ -1,10 +1,21 @@
+// Timing shared by every world, independent of its hidden trading pace.
+export const demoPace = {
+  briefingSeconds: 10,
+  comparisonMs: 1650,
+  rewindTicksPerMs: 0.132,
+};
+
 // Fictional quotes and news. openRange bounds pre-trading moves in percent.
 // Each case holds an event label, three bulletins, twelve target returns (%)
 // grouped four per bulletin, and a short recap shown only after settlement.
-// Paces are listed in card order. Values are seconds of active playback.
+// Hidden paces are shuffled at creation. Values are seconds of active playback.
 export const specs = [
   {
     id: "spx",
+    briefing: {
+      headlines: ["Stocks slip ahead of the Fed", "Stocks hold ahead of the Fed", "Stocks rally ahead of the Fed"],
+      story: "It’s 13:30 ET. The Fed announces rates at 14:00. A single phrase from the chair could reverse the first move.",
+    },
     openRange: 0.45,
     symbol: "SPX",
     title: "Fed rate decision",
@@ -79,6 +90,10 @@ export const specs = [
   },
   {
     id: "btc",
+    briefing: {
+      headlines: ["Bitcoin slips as a wallet wakes", "Bitcoin holds as a wallet wakes", "Bitcoin climbs despite the transfer"],
+      story: "A wallet from Bitcoin’s earliest days just moved 10,000 BTC. Nobody knows who holds the keys or where the coins are headed.",
+    },
     openRange: 1.25,
     symbol: "BTC",
     title: "Did Satoshi just move BTC?",
@@ -152,6 +167,10 @@ export const specs = [
   },
   {
     id: "wti",
+    briefing: {
+      headlines: ["Oil falls despite the blockade", "Oil holds as tankers wait", "Oil jumps as tankers stall"],
+      story: "The Strait of Hormuz is closed. Refineries are running on stored crude. Can negotiators reopen the route before reserves run low?",
+    },
     openRange: 2.2,
     symbol: "WTI",
     title: "Oil after the Hormuz closure",
@@ -226,6 +245,10 @@ export const specs = [
   },
   {
     id: "nvda",
+    briefing: {
+      headlines: ["NVIDIA slides into earnings", "NVIDIA trades flat before earnings", "NVIDIA rallies into earnings"],
+      story: "Wall Street expects record chip sales on Tuesday. Even a revenue beat could disappoint if production costs eat into margins.",
+    },
     openRange: 1.6,
     symbol: "NVDA",
     title: "NVIDIA earnings week",
@@ -301,6 +324,10 @@ export const specs = [
   },
   {
     id: "mars",
+    briefing: {
+      headlines: ["Water prices fall despite the outage", "Water prices hold as pumps go silent", "Water prices spike on Mars"],
+      story: "Mars, 2080. The ice mine that supplies half the colony’s water has gone silent. Greenhouses and rocket fuel plants are competing for what’s left.",
+    },
     openRange: 4,
     symbol: "H₂O",
     title: "Water on Mars",
@@ -374,20 +401,3 @@ export const specs = [
     ],
   },
 ];
-
-// Market time per second of uninterrupted demo playback.
-export function demoPace({ minutes, secondsByPace }, pace = null) {
-  if (pace) return formatPace(minutes / secondsByPace[pace]);
-  const slow = formatPace(minutes / secondsByPace.slow);
-  const fast = formatPace(minutes / secondsByPace.fast);
-  return slow.replace(/ days$/, "") + "–" + fast;
-}
-
-function formatPace(rate) {
-  if (rate >= 1440) return Number((rate / 1440).toFixed(2)) + " days";
-  const total = Math.round(rate * 60);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor(total / 60) % 60;
-  const s = total % 60;
-  return [h && h + "h", m && m + "m", s && s + "s"].filter(Boolean).join(" ");
-}

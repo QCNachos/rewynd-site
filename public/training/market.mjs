@@ -50,13 +50,17 @@ export function create(s) {
   ].sort((a, b) => a - b);
   // The three featured worlds always offer one of each pace, regardless of
   // their randomized IDs. The other paths also vary in how they react to news.
-  const options = Object.keys(s.secondsByPace);
+  const options = shuffle(Object.keys(s.secondsByPace));
   const paces = levels.map((_, i) => options[i % options.length]);
   ids.forEach((id, slot) => { paces[id] = options[slot]; });
   const activity = levels.map((v) => {
     const traders = 65 + Math.floor(random() * 176);
     const longs = Math.round(traders * (0.5 + v * 0.12 + jitter() * 0.14));
-    return { traders, longPct: Math.round((100 * longs) / traders) };
+    // Simulated opening liquidity for display only. Fills still use the quoted price.
+    const liquidity = 100 * Math.round(traders * (1 + random() * 2.5));
+    // Match the opening band shown on the card without consulting future news.
+    const headline = s.briefing.headlines[v < -0.5 ? 0 : v > 0.5 ? 2 : 1];
+    return { traders, liquidity, headline, longPct: Math.round((100 * longs) / traders) };
   });
   const times =
     s.symbol === "NVDA"

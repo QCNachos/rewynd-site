@@ -182,6 +182,62 @@ function renderNews() {
   }
   [...bar.children].forEach((b, k) => b.setAttribute("aria-pressed", state.selected === k));
 }
+const briefing = $("#briefing");
+const liquidityLabel = (value) => "$" + value.toLocaleString("en-US");
+function activityRow(id) {
+  const { traders, liquidity } = state.activity[id];
+  return `<span class="activity"><span><b>${liquidityLabel(liquidity)}</b> liquidity</span>
+    <span><b>${traders}</b> participants</span></span>`;
+}
+
+let pendingBrief = null;
+function closeBriefing() {
+  if (!pendingBrief) return;
+  clearTimeout(pendingBrief.timer);
+  pendingBrief = null;
+  briefing.close();
+}
+briefing.oncancel = closeBriefing;
+$("#briefing button").onclick = closeBriefing;
+
+function showBriefing(id) {
+  if (briefing.open || state.me !== null) return;
+  const { s, activity } = state;
+  $("#briefing use").setAttribute("href", "/training/marks.svg#" + s.id);
+  put("#briefWorld", s.market + " · Instance " + num(id));
+  put("#briefTitle", activity[id].headline);
+  put("#briefStory", s.briefing.story);
+  put("#briefPrice", price(quoteAt(state, id, F)));
+  put("#briefLiquidity", liquidityLabel(activity[id].liquidity));
+  put("#briefCount", String(activity[id].traders));
+  $("#briefing progress").max = demoPace.briefingSeconds;
+  briefing.showModal();
+
+  // Only count time spent reading this card. The market stays at its opening quote.
+  pendingBrief = { id, remaining: demoPace.briefingSeconds * 1000, start: performance.now() };
+  countdown();
+}
+
+function countdown() {
+  const pending = pendingBrief;
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  const now = performance.now();
+  if (pending.start !== null) pending.remaining -= now - pending.start;
+  pending.start = document.hidden ? null : now;
+  if (document.hidden) return;
+  if (pending.remaining <= 0) {
+    closeBriefing();
+    join(pending.id);
+    return;
+  }
+  const seconds = Math.ceil(pending.remaining / 1000);
+  put("#briefStart b", seconds + "s");
+  $("#briefing progress").value = seconds;
+  pending.timer = setTimeout(countdown, pending.remaining - (seconds - 1) * 1000);
+}
+document.addEventListener("visibilitychange", countdown);
+
 function join(id) {
   if (state.me !== null || reverse) return;
   if (!state.ids.includes(id)) return;
@@ -258,32 +314,32 @@ function showChoices() {
   $("#choices").replaceChildren(...ids.map((id, index) => {
     const q = quoteAt(state, id, F);
     const move = (q / s.base - 1) * 100;
-    const { traders, longPct } = activity[id];
-    const pace = state.paces[id];
+    const { longPct } = activity[id];
     const card = document.createElement("button");
     card.className = "choice";
     card.innerHTML = `
       <span class="card-top">
         <span class="micro">Instance ${num(id)}</span>
-        <span class="pace">${pace}</span>
-        <span>${traders} traders</span>
+        <span class="move ${colorClass(move)}">${pct(move)}</span>
       </span>
       <span class="snapshot ${colorClass(move)}">
-        <span><strong>${price(q)}</strong><span class="move">${pct(move)}</span></span>
+        <strong>${price(q)}</strong>
         ${sparkline(histories[index], scale)}
       </span>
+      ${activityRow(id)}
       <span class="split">
         <span>${longPct}% long</span>
         <span class="balance" aria-hidden="true" style="--long:${longPct}%"></span>
         <span>${100 - longPct}% short</span>
       </span>
       <span class="enter">Enter instance <b aria-hidden="true">→</b></span>`;
-    card.onclick = () => join(id);
+    card.onclick = () => showBriefing(id);
     return card;
   }));
 }
 
 function build() {
+  closeBriefing();
   $("main").dataset.sky = state.s.id;
   const { s, me } = state,
     waiting = me === null;
@@ -292,7 +348,6 @@ function build() {
   $("#session").hidden = waiting;
   if (waiting) {
     put("#market", s.market);
-    put("#pace span", "1s → " + demoPace(s));
     $("#introTitle").innerHTML = s.hero;
     put("#explain", s.intro);
     dial();
@@ -358,6 +413,7 @@ function summary() {
       </div>
       <div class="result">${releases[id][5]}</div>
       <div class="price">${price(quote(id))}<span class="${colorClass(change)}">${pct(change)}</span></div>
+      ${activityRow(id)}
     </article>`;
   }).join("");
 }
@@ -388,7 +444,7 @@ function refresh() {
         `The market ran for ${s.duration} of simulated time. Returns use each world’s opening price.`
       : reverse
         ? "Resetting this run…"
-        : `Instance ${num(me)} · ${s.pair} · ${countdown ? clock(pos, true) + " ET" : "1s → " + demoPace(s, state.paces[me])}`,
+        : `Instance ${num(me)} · ${s.pair}${countdown ? " · " + clock(pos, true) + " ET" : ""}`,
   );
   const zone = s.scheduled ? "ET" : "UTC";
   const marketClock = s.id === "mars" ? "Mars · 2080" : "Market time · " + zone;
@@ -689,13 +745,13 @@ function tick(ts) {
   const dt = prev ? Math.max(0, Math.min(120, ts - prev)) : 0;
   prev = ts;
   if (reverse) {
-    state.pos = Math.max(F, state.pos - dt * 0.132);
+    state.pos = Math.max(F, state.pos - dt * demoPace.rewindTicksPerMs);
     if (state.pos === F && !held) {
       reset();
       return;
     }
   } else if (state.done) {
-    state.reveal = Math.min(1, state.reveal + dt / 1650);
+    state.reveal = Math.min(1, state.reveal + dt / demoPace.comparisonMs);
   } else if (state.running) {
     const prevNews = lastEvent();
     advance(state, dt);
