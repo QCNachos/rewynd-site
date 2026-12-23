@@ -6,6 +6,7 @@ const footerLinks = {
   protocol: [
     { label: "Markets", href: "#markets" },
     { label: "Technology", href: "#protocol" },
+    { label: "Protocol guide", href: "/protocol" },
     { label: "Creators", href: "#launch" },
     { label: "Intelligence", href: "#data" },
     { label: "Waitlist", href: "#waitlist" },
