@@ -10,6 +10,8 @@ const navLinks = [
   { href: "#data", label: "Intelligence" },
 ];
 
+const pageLinks = [{ href: "/protocol", label: "Guide" }];
+
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -57,8 +59,9 @@ export default function Navbar() {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    e.preventDefault();
     closeMobileMenu();
+    if (!href.startsWith("#")) return;
+    e.preventDefault();
     const el = document.querySelector(href);
     if (el) {
       el.scrollIntoView({ behavior: "auto" });
@@ -103,6 +106,15 @@ export default function Navbar() {
               {activeSection === link.href && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-[#00ff88]/70 transition-all duration-300" />
               )}
+            </a>
+          ))}
+          {pageLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="relative rounded-lg px-4 py-2 text-sm font-medium text-white/65 transition-colors hover:bg-white/5 hover:text-white"
+            >
+              {link.label}
             </a>
           ))}
         </div>
@@ -166,6 +178,16 @@ export default function Navbar() {
                       ? "text-white/90 bg-white/[0.04]"
                       : "text-white/65 hover:text-white"
                   }`}
+                >
+                  {link.label}
+                </a>
+              ))}
+              {pageLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMobileMenu}
+                  className="flex items-center rounded-lg px-3 py-2.5 text-sm font-medium text-white/65 transition-colors hover:bg-white/5 hover:text-white"
                 >
                   {link.label}
                 </a>
