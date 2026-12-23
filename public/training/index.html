@@ -6,7 +6,7 @@
     <title>Trade demo | Rewynd</title>
     <meta
       name="description"
-      content="Trade five fictional markets with virtual funds, follow breaking news and compare how 25 parallel markets settled."
+      content="Trade five simulated markets with virtual funds and follow breaking news through the close."
     />
     <link rel="icon" href="/favicon-32.png" />
     <link rel="stylesheet" href="/training/game.css" />
@@ -56,8 +56,8 @@
         </div>
         <div class="choose">
           <div>
-            <h3>One starting point. 25 possible futures.</h3>
-            <p>Each world evolves independently. Trade one with $1,000 in virtual funds, then compare all 25 at the close.</p>
+            <h3>Choose an instance.</h3>
+            <p>Join a live market or wait for the opening bell. Trade with $1,000 in virtual funds.</p>
           </div>
           <div class="reference">
             <strong id="reference"></strong>
@@ -120,7 +120,6 @@
             </div>
             <div class="orders"></div>
           </div>
-          <div id="tickets"></div>
         </div>
         <div id="wire" role="status">
           <span></span>
@@ -130,7 +129,6 @@
         <div class="totals">
           <div id="tips" class="micro"></div>
           <div class="controls">
-            <button id="all">All 25 instances</button>
             <button id="hold">
               <svg viewBox="0 0 24 20" fill="currentColor">
                 <path d="M12 2L1 10L12 18V2M23 2L12 10L23 18V2" /></svg
@@ -146,16 +144,6 @@
         </div>
       </footer>
     </main>
-    <dialog id="panel" aria-labelledby="panelTitle">
-      <div class="dialogtop">
-        <div>
-          <b id="panelTitle"></b>
-          <p id="caption"></p>
-        </div>
-        <button id="back" class="again">Back</button>
-      </div>
-      <table></table>
-    </dialog>
     <dialog id="invite" aria-labelledby="invite-title" aria-describedby="invite-description invite-terms">
       <div class="invite-inner">
         <button type="button" id="invite-close" aria-label="Close invitation" autofocus>

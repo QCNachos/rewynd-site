@@ -21,8 +21,7 @@ export default function HeroSection({ markets }: { markets: DemoMarket[] }) {
           </h1>
           <p className="text-[clamp(1.05rem,1.35vw,1.12rem)] text-white/65 leading-[1.75] mb-9 max-w-[530px] mx-auto lg:mx-0">
             Trade the next Fed decision, a Bitcoin shock, or a water shortage
-            on Mars. Enter one timeline, go long or short as news breaks,
-            then see how the same market unfolded in 24 other worlds.
+            on Mars. Choose a market and go long or short as news breaks.
           </p>
           <div className="flex flex-wrap gap-4 justify-center lg:justify-start items-center animate-fade-up-delay-2">
             <GradientButton variant="primary" size="lg" href={`/play#${market.id}`} className="gap-2 max-sm:min-w-0 max-sm:px-5 max-[360px]:px-3">

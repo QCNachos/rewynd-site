@@ -9,10 +9,8 @@ const $ = (q) => document.querySelector(q),
   cv = $("canvas"),
   ctx = cv.getContext("2d"),
   play = $("#play"),
-  hold = $("#hold"),
-  panel = $("#panel");
-const colors = ["#85dfff", "#c6a8ff", "#ffc17b"],
-  small = matchMedia("(max-width:740px)"),
+  hold = $("#hold");
+const small = matchMedia("(max-width:740px)"),
   reduced = matchMedia("(prefers-reduced-motion:reduce)");
 const moneyFmt = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -295,6 +293,7 @@ function showBriefing(id) {
   const card = intros[s.id].find(item => item.id === id);
   const p = pendingBrief = { card, last: performance.now(), stalled: 0, time: 0 };
   $("#briefing use").setAttribute("href", "/training/marks.svg#" + s.id);
+  $("#briefWorld").classList.toggle("live", !!card.live);
   put("#briefWorld", s.market + " · " + num(id) + (card.live ? " · Live" : " · Pre-open"));
   put("#briefTitle", activity[id].headline);
   put("#briefStory", s.briefing.story);
@@ -328,8 +327,6 @@ function join(id) {
   if (!state.ids.includes(id)) return;
   state.me = id;
   state.running = true;
-  state.reveal = 0;
-  if (panel.open) panel.close();
   build();
   $("h1").focus({ preventScroll: true });
 }
@@ -405,7 +402,7 @@ function showChoices() {
     card.className = "choice";
     card.innerHTML = `
       <span class="card-top">
-        <span class="micro">Instance ${num(id)} · ${cardInfo.live ? "Live" : "Pre-open"}</span>
+        <span class="micro">Instance ${num(id)} · <span class="market-status ${cardInfo.live ? "live" : "pre-open"}">${cardInfo.live ? "Live" : "Pre-open"}</span></span>
         <span class="move ${colorClass(move)}">${pct(move)}</span>
       </span>
       <span class="snapshot ${colorClass(move)}">
@@ -443,7 +440,6 @@ function build() {
     showChoices();
   } else {
     $("#events").dataset.key = "";
-    $("#tickets").replaceChildren();
     $(".orders").dataset.side = "";
     refresh();
     resize();
@@ -487,25 +483,6 @@ function controls() {
   }
   if (focused && !state.done) o.querySelector("button")?.focus({ preventScroll: true });
 }
-function hue(i) {
-  const ids = [state.me, ...state.ids.filter((n) => n !== state.me)];
-  return colors[ids.indexOf(i)];
-}
-function summary() {
-  const { s, me, ids, releases } = state;
-  $("#tickets").innerHTML = ids.map((id) => {
-    const change = marketReturn(state, id);
-    return `<article class="${me === id ? "mine" : ""}" style="--c:${hue(id)}">
-      <div class="row">
-        <span class="ticker">${s.symbol} · ${num(id)}</span>
-        <span class="name">${id === me ? "Your world" : "Parallel"}</span>
-      </div>
-      <div class="result">${releases[id][5]}</div>
-      <div class="price">${price(quote(id))}<span class="${colorClass(change)}">${pct(change)}</span></div>
-      ${activityRow(id)}
-    </article>`;
-  }).join("");
-}
 function refresh() {
   const { me, s, pos, trade: t, done, running } = state;
   if (me === null) return;
@@ -514,23 +491,14 @@ function refresh() {
     net = t.realized + openProfit(state);
   const changed = $("#stage").classList.contains("settled") !== done;
   $("#stage").classList.toggle("settled", done);
-  $("#trade").hidden = done;
-  $("#tickets").hidden = !done;
-  $("#all").hidden = !done;
-  if (done && (!$("#tickets").childElementCount || changed)) summary();
-  cv.setAttribute(
-    "aria-label",
-    done
-      ? "Closing paths for three instances. Yours is blue."
-      : s.symbol + " price in instance " + num(me),
-  );
-  put("h1", done ? "How the other worlds traded" : s.title);
+  $(".orders").hidden = done;
+  cv.setAttribute("aria-label", s.symbol + " price in instance " + num(me));
+  put("h1", done ? s.symbol + " · Market closed" : s.title);
   const countdown = s.scheduled && pre && running && !reverse;
   put(
     ".sub",
     done
-      ? `You ${t.count ? "traded" : "watched"} ${s.symbol} in ${num(me)}. ` +
-        `The market ran for ${s.duration} of simulated time. Returns use each world’s opening price.`
+      ? `Instance ${num(me)} · Open ${price(quoteAt(state, me, F))} · Close ${price(q)}`
       : reverse
         ? "Resetting this run…"
         : `Instance ${num(me)} · ${s.pair}${countdown ? " · " + clock(pos, true) + " ET" : ""}`,
@@ -586,14 +554,13 @@ function refresh() {
           ? "Rewynd & replay"
           : "Hold to Rewynd",
   );
-  put("#all", "Compare all 25");
-  if (changed && done) $("#all").focus({ preventScroll: true });
+  if (changed && done) hold.focus({ preventScroll: true });
   if (changed) resize();
   else draw();
 }
 function draw() {
   if (!w || !h || state.me === null) return;
-  const { me, s, ids, done, pos: now } = state,
+  const { me, s, done, pos: now } = state,
     p = state.lines[me],
     mobile = small.matches,
     compact = w < 520;
@@ -602,19 +569,15 @@ function draw() {
   ctx.lineCap = "round";
   const top = compact || mobile ? 36 : 43,
     bottom = h - (mobile ? 22 : 34),
-    right = w - (done ? (mobile ? 51 : compact ? 49 : 82) : mobile ? 69 : 92);
+    right = w - (mobile ? 69 : 92);
   const maxT = done ? N : Math.max(s.scheduled ? 136 : 108, Math.min(N, now + 20));
   const X = (t) => 3 + ((right - 3) * t) / maxT;
-  const high = done
-    ? Math.max(s.hi, ...ids.flatMap((i) => state.lines[i]))
-    : Math.max(s.hi * 0.24, ...p.slice(0, Math.floor(now) + 1), value(p, now)) +
+  const high = Math.max(s.hi * 0.24, ...p.slice(0, Math.floor(now) + 1), value(p, now)) +
       (s.hi - s.lo) * 0.07;
-  const low = done
-    ? Math.min(s.lo, ...ids.flatMap((i) => state.lines[i]))
-    : Math.min(s.lo * 0.24, ...p.slice(0, Math.floor(now) + 1), value(p, now)) -
+  const low = Math.min(s.lo * 0.24, ...p.slice(0, Math.floor(now) + 1), value(p, now)) -
       (s.hi - s.lo) * 0.07;
   const Y = (v) => top + ((high - v) / (high - low)) * (bottom - top);
-  const py = Y(done ? 0 : p[F]),
+  const py = Y(p[F]),
     tail = X(now);
   const grid =
     state.s.id === "nvda"
@@ -636,7 +599,7 @@ function draw() {
   for (let i = 0; i <= 5; i++) {
     const y = top + ((bottom - top) * i) / 5;
     line(0, y, right, y, "#26323b", [2, 6]);
-    if (!done && Math.abs(y - Y(value(p, now))) > 20)
+    if (Math.abs(y - Y(value(p, now))) > 20)
       label(
         price(s.base * (1 + (high - ((high - low) * i) / 5) / 100)),
         w - 3,
@@ -715,66 +678,21 @@ function draw() {
     ctx.restore();
   }
 
-  curve(p, 0, done ? FORK : F, "#d3dee7", 1.7, 0);
-  const reveal = done ? F + (N - F) * (1 - Math.pow(1 - state.reveal, 2)) : F;
-  const laneY = [];
-  if (done && mobile) {
-    const order = ids.slice().sort((a, b) => state.lines[b][N] - state.lines[a][N]);
-    let floor = top - 16;
-    for (const id of order) {
-      laneY[id] = floor = Math.max(floor + 16, Y(state.lines[id][N]));
-    }
-    let ceiling = bottom + 16;
-    for (const id of order.reverse()) laneY[id] = ceiling = Math.min(ceiling - 16, laneY[id]);
-  }
-  for (const id of [...ids.filter((i) => i !== me), me]) {
-    if (id !== me && !done) continue;
-    const i = ids.indexOf(id),
-      end = id === me ? now : reveal,
-      path = state.lines[id],
-      x = X(end),
-      y = Y(value(path, end)),
-      c = hue(id);
-    if (done) {
-      curve(path, FORK, F, c, 1.4, 0);
-      dot(X(F), Y(path[F]), 3, c);
-    }
-    curve(path, F, end, c, me === id ? 2.35 : 1.85, me === id ? 10 : 5);
-    if (done) {
-      const lane = mobile ? laneY[id] : ((h + 12) * (i + 0.5)) / 3 - 6,
-        edge = mobile ? w - 30 : w;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.bezierCurveTo(x + (edge - x) * 0.43, y, edge - (edge - x) * 0.38, lane, edge, lane);
-      ctx.strokeStyle = c + "96";
-      ctx.setLineDash([3, 5]);
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (mobile) label(num(id), w - 1, lane + 3, c, 10, "right", 700);
-    } else {
-      line(tail, y, right, y, c + "aa", [3, 4]);
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      ctx.roundRect(right + 3, y - 11, w - right - 3, 22, 4);
-      ctx.fill();
-      label(
-        price(quote(me)),
-        right + (w - right) / 2 + 1,
-        y + 3.5,
-        "#091827",
-        mobile ? 10 : 12,
-        "center",
-        700,
-      );
-    }
-    dot(x, y, mobile ? 6 : 10, c + "2b");
-    dot(x, y, mobile ? 2.8 : 4, c);
-  }
-  const anchor = X(done ? FORK : F);
+  curve(p, 0, F, "#d3dee7", 1.7, 0);
+  const c = "#85dfff", y = Y(value(p, now));
+  curve(p, F, now, c, 2.35, 10);
+  line(tail, y, right, y, c + "aa", [3, 4]);
+  ctx.fillStyle = c;
+  ctx.beginPath();
+  ctx.roundRect(right + 3, y - 11, w - right - 3, 22, 4);
+  ctx.fill();
+  label(price(quote(me)), right + (w - right) / 2 + 1, y + 3.5, "#091827", mobile ? 10 : 12, "center", 700);
+  dot(tail, y, mobile ? 6 : 10, c + "2b");
+  dot(tail, y, mobile ? 2.8 : 4, c);
+  const anchor = X(F);
   dot(anchor, py, 5, "#e1edf6");
   dot(anchor, py, 2, "#152435");
-  if (done || reverse) return;
+  if (reverse) return;
   if (state.trade.side) {
     const y0 = Y(value(p, state.trade.at));
     line(X(state.trade.at), y0, tail, y0, "#aec2cd88", [3, 5]);
@@ -810,9 +728,8 @@ function schedule() {
   if (
     visible &&
     !document.hidden &&
-    !panel.open &&
     !frame &&
-    (reverse || state.running || (state.done && state.reveal < 1)) &&
+    (reverse || state.running) &&
     !(held && state.pos === F)
   )
     frame = requestAnimationFrame(tick);
@@ -830,7 +747,7 @@ function reset() {
 }
 function tick(ts) {
   frame = 0;
-  if (panel.open || !visible || document.hidden) return;
+  if (!visible || document.hidden) return;
   const dt = prev ? Math.max(0, Math.min(120, ts - prev)) : 0;
   prev = ts;
   if (reverse) {
@@ -839,15 +756,12 @@ function tick(ts) {
       reset();
       return;
     }
-  } else if (state.done) {
-    state.reveal = Math.min(1, state.reveal + dt / demoPace.comparisonMs);
   } else if (state.running) {
     const prevNews = lastEvent();
     advance(state, dt);
     if (lastEvent() !== prevNews) state.selected = -1;
     if (state.done) {
       state.selected = -1;
-      state.reveal = reduced.matches ? 1 : 0;
       scheduleInvite();
     }
   }
@@ -863,7 +777,6 @@ function begin() {
   state.trade = empty();
   state.marks = [];
   state.done = false;
-  state.reveal = 0;
   if (reduced.matches) state.pos = F;
   refresh();
   resetClock();
@@ -927,51 +840,6 @@ function switchTo(i) {
   state = worlds[index];
   build();
 }
-function compare() {
-  if (!state.done) return;
-  cancelInvite();
-  const { s, me, lines, releases } = state;
-  put("#panelTitle", s.symbol + " · 25 parallel instances");
-  put("#caption", "Each return starts at that world’s opening price. Your instance is highlighted.");
-  let html =
-    '<thead><tr><th>Instance</th><th>What happened</th><th class="spark">Path</th><th>Close</th><th>Return</th></tr></thead><tbody>';
-  lines.forEach((p, i) => {
-    const q = quote(i),
-      r = marketReturn(state, i);
-    const pts = p
-      .map((v, j) =>
-        [((j / N) * 100).toFixed(1), (((s.hi - v) * 30) / (s.hi - s.lo)).toFixed(1)].join(","),
-      )
-      .join(" ");
-    const clr = me === i ? "#a4dfff" : "#97afc1";
-    html +=
-      '<tr class="' +
-      (i === me ? "mine" : "") +
-      '"><td>' +
-      num(i) +
-      (me === i ? "<span>Yours</span>" : "") +
-      "</td><td>" +
-      releases[i][5] +
-      '</td><td class="spark"><svg viewBox="0 0 100 30" aria-hidden="true"><polyline fill="none" stroke="' +
-      clr +
-      '" points="' +
-      pts +
-      '"/></svg></td><td>' +
-      price(q) +
-      "<span>Open " + price(quoteAt(state, i, F)) + "</span>" +
-      '</td><td class="' +
-      colorClass(r) +
-      '">' +
-      pct(r) +
-      "</td></tr>";
-  });
-  $("table").innerHTML = html + "</tbody>";
-  panel.showModal();
-  panel.scrollTop = 0;
-}
-$("#all").onclick = compare;
-$("#back").onclick = () => panel.close();
-panel.onclose = resetClock;
 tabs.forEach(
   (id, i) =>
     ($("#" + id).onclick = () => {

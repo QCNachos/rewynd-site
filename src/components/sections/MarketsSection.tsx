@@ -12,7 +12,7 @@ export default function MarketsSection() {
             label="01 / Markets"
             title="Five markets."
             titleAccent="Choose your world."
-            description="Pick an instance and trade with virtual funds. At the close, see how the same event played out across 25 parallel worlds."
+            description="Join a live market or wait for the opening bell. Trade with $1,000 in virtual funds."
           />
         </Reveal>
         <Reveal>

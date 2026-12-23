@@ -1,7 +1,6 @@
 // Timing shared by every world, independent of its hidden trading pace.
 export const demoPace = {
   briefingSeconds: 10,
-  comparisonMs: 1650,
   rewindTicksPerMs: 0.132,
 };
 

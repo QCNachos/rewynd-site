@@ -101,7 +101,6 @@ export function create(s) {
     paces,
     activity,
     me: null,
-    reveal: 0,
     pos: F,
     running: false,
     done: false,
