@@ -65,21 +65,27 @@
           </div>
         </div>
         <div id="choices" role="group" aria-label="Choose an instance"></div>
-        <dialog id="briefing" aria-labelledby="briefTitle" aria-describedby="briefStory briefStart">
+        <dialog id="briefing" aria-labelledby="briefWorld" aria-describedby="briefStory">
           <div class="brief-label">
             <svg aria-hidden="true" width="28" height="28"><use /></svg>
             <span id="briefWorld"></span>
           </div>
-          <h2 id="briefTitle" tabindex="-1" autofocus></h2>
-          <p id="briefStory"></p>
-          <dl>
-            <div><dt>Open</dt><dd id="briefPrice"></dd></div>
-            <div><dt>Liquidity</dt><dd id="briefLiquidity"></dd></div>
-            <div><dt>Participants</dt><dd id="briefCount"></dd></div>
-          </dl>
+          <video id="introClip" playsinline preload="none" aria-labelledby="briefWorld" aria-describedby="briefStory" hidden></video>
+          <div id="briefDetails" hidden>
+            <h2 id="briefTitle"></h2>
+            <p id="briefStory"></p>
+            <dl>
+              <div><dt id="briefQuote">Open</dt><dd id="briefPrice"></dd></div>
+              <div><dt>Creator seed</dt><dd id="briefLiquidity"></dd></div>
+              <div><dt id="briefPeople">Waiting</dt><dd id="briefCount"></dd></div>
+            </dl>
+          </div>
           <div class="row">
-            <button type="button">Back</button>
-            <span id="briefStart">Trading starts in <b role="timer"></b></span>
+            <button type="button" id="briefBack" autofocus>Back</button>
+            <button type="button" id="introSound">Mute</button>
+            <a id="introDownload" download>Download</a>
+            <span id="briefStart">Trading in <b role="timer"></b></span>
+            <button type="button" id="introSkip" hidden>Skip intro →</button>
           </div>
           <progress aria-hidden="true"></progress>
         </dialog>
