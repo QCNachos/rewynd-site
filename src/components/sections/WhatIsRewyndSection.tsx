@@ -12,7 +12,7 @@ export default function WhatIsRewyndSection() {
             label="02 / Technology"
             title="How one market becomes"
             titleAccent="many worlds"
-            description="All 25 worlds share a price history. By the time you enter, their prices have begun to diverge. Trade one world, then compare all 25 at the close."
+            description="Each instance starts with the same market history. News and prices can take a different turn each time you play."
           />
         </Reveal>
 

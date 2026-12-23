@@ -25,7 +25,7 @@ export function scheduleInvite() {
   if (shown || pending) return;
   pending = new AbortController();
   const { signal } = pending;
-  // Leave the chart reveal and the first few seconds of the recap uninterrupted.
+  // Give traders time to review their results.
   const timer = setTimeout(async () => {
     try {
       const response = await fetch("/api/demo-invite", { signal, cache: "no-store" });
