@@ -1,5 +1,6 @@
+import { intros, introSeconds, createDemo, enterMarket, clipPath } from "./intros.mjs";
 import { artwork } from "./artwork.mjs";
-import { F, FORK, N, value, create, empty, advance, order, quoteAt, openProfit, marketReturn } from "./market.mjs";
+import { F, FORK, N, value, empty, advance, order, quoteAt, openProfit, marketReturn } from "./market.mjs";
 import { demoPace, specs } from "./scenarios.mjs";
 import { scheduleInvite, cancelInvite } from "./invite.mjs";
 const tabs = specs.map((s) => s.id);
@@ -61,7 +62,7 @@ function resize() {
 
 const num = (i) => "#" + String(i + 1).padStart(3, "0");
 const val = (x, s) => (s.symbol === "SPX" ? "" : "$") + moneyFmt.format(x);
-const worlds = specs.map(create);
+const worlds = specs.map(createDemo);
 const marketIndex = () => tabs.indexOf(location.hash.slice(1).toLowerCase());
 let index = marketIndex() === -1 ? tabs.indexOf("mars") : marketIndex();
 let state = worlds[index],
@@ -192,53 +193,135 @@ function activityRow(id) {
     <span><b>${traders}</b> participants</span></span>`;
 }
 
+const video = $("#introClip");
+const sound = $("#introSound");
+const skip = $("#introSkip");
+const bell = new Audio();
+let muted = false;
 let pendingBrief = null;
+
 function closeBriefing() {
   if (!pendingBrief) return;
-  clearTimeout(pendingBrief.timer);
+  const p = pendingBrief;
   pendingBrief = null;
+  cancelAnimationFrame(p.frame);
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
   briefing.close();
 }
 briefing.oncancel = closeBriefing;
-$("#briefing button").onclick = closeBriefing;
+$("#briefBack").onclick = closeBriefing;
+
+function setMuted(value) {
+  muted = video.muted = value;
+  sound.textContent = value ? "Unmute" : "Mute";
+}
+sound.onclick = () => setMuted(!muted);
+skip.onclick = () => {
+  if (pendingBrief?.card.live) finishIntro(pendingBrief, video.currentTime);
+};
+
+function finishIntro(p, elapsed) {
+  if (p !== pendingBrief || document.hidden) return;
+  const ring = !muted && !p.fallback;
+  closeBriefing();
+  enterMarket(state, p.card, elapsed);
+  if (ring) bell.play().catch(() => {});
+  join(p.card.id);
+  $("#session").scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+
+function textBrief(p) {
+  if (p !== pendingBrief || p.fallback) return;
+  p.fallback = true;
+  p.remaining = demoPace.briefingSeconds;
+  video.pause();
+  video.hidden = sound.hidden = true;
+  $("#briefDetails").hidden = false;
+  $("#briefing progress").max = demoPace.briefingSeconds;
+}
+
+async function playIntro(p) {
+  if (p !== pendingBrief || p.fallback || document.hidden) return;
+  try {
+    await video.play();
+  } catch (error) {
+    if (p !== pendingBrief || document.hidden || p.fallback) return;
+    if (!muted && error.name === "NotAllowedError") {
+      setMuted(true);
+      return playIntro(p);
+    }
+    textBrief(p);
+  }
+}
+
+// The file contains a four-second preview after the bell for downloads.
+// Switch to the real order controls at the bell, before that preview plays.
+function updateIntro(p, now) {
+  if (p !== pendingBrief || document.hidden) return;
+  const dt = (now - p.last) / 1000;
+  p.last = now;
+  if (!p.fallback) {
+    const time = video.currentTime;
+    p.stalled = time > p.time ? 0 : p.stalled + dt;
+    p.time = time;
+    p.remaining = introSeconds - time;
+    // Leave the bell to the room even if the next frame arrives late.
+    if (p.remaining < 0.1) video.muted = true;
+    if (p.stalled > 6 || video.error) textBrief(p);
+  } else {
+    p.remaining -= dt;
+  }
+  if (p.remaining <= 0) return finishIntro(p, introSeconds);
+  put("#briefStart b", Math.ceil(p.remaining) + "s");
+  $("#briefing progress").value = p.remaining;
+  p.frame = requestAnimationFrame(t => updateIntro(p, t));
+}
+
+document.addEventListener("visibilitychange", () => {
+  const p = pendingBrief;
+  if (!p) return;
+  cancelAnimationFrame(p.frame);
+  if (document.hidden) return video.pause();
+  p.last = performance.now();
+  playIntro(p);
+  updateIntro(p, p.last);
+});
 
 function showBriefing(id) {
   if (briefing.open || state.me !== null) return;
   const { s, activity } = state;
+  const card = intros[s.id].find(item => item.id === id);
+  const p = pendingBrief = { card, last: performance.now(), stalled: 0, time: 0 };
   $("#briefing use").setAttribute("href", "/training/marks.svg#" + s.id);
-  put("#briefWorld", s.market + " · Instance " + num(id));
+  put("#briefWorld", s.market + " · " + num(id) + (card.live ? " · Live" : " · Pre-open"));
   put("#briefTitle", activity[id].headline);
   put("#briefStory", s.briefing.story);
-  put("#briefPrice", price(quoteAt(state, id, F)));
-  put("#briefLiquidity", liquidityLabel(activity[id].liquidity));
-  put("#briefCount", String(activity[id].traders));
-  $("#briefing progress").max = demoPace.briefingSeconds;
+  put("#briefPrice", price(card.price));
+  put("#briefLiquidity", liquidityLabel(card.seed));
+  put("#briefCount", String(card.traders));
+  put("#briefPeople", card.live ? "Traders" : "Waiting");
+  put("#briefQuote", card.live ? "Current" : "Open");
+  skip.hidden = !card.live;
+  $("#briefStart").hidden = $("#briefing progress").hidden = !!card.live;
+  $("#briefing progress").max = introSeconds;
+  $("#briefDetails").hidden = true;
+  video.hidden = sound.hidden = false;
+  const path = clipPath(s.id, id);
+  $("#introDownload").href = path;
+  bell.pause();
   briefing.showModal();
-
-  // Only count time spent reading this card. The market stays at its opening quote.
-  pendingBrief = { id, remaining: demoPace.briefingSeconds * 1000, start: performance.now() };
-  countdown();
-}
-
-function countdown() {
-  const pending = pendingBrief;
-  if (!pending) return;
-  clearTimeout(pending.timer);
-  const now = performance.now();
-  if (pending.start !== null) pending.remaining -= now - pending.start;
-  pending.start = document.hidden ? null : now;
-  if (document.hidden) return;
-  if (pending.remaining <= 0) {
-    closeBriefing();
-    join(pending.id);
-    return;
+  if (reduced.matches) {
+    textBrief(p);
+  } else {
+    bell.src = "/training/clips/" + (card.live ? "live.wav" : "open.wav");
+    video.src = path;
+    setMuted(muted);
+    playIntro(p);
   }
-  const seconds = Math.ceil(pending.remaining / 1000);
-  put("#briefStart b", seconds + "s");
-  $("#briefing progress").value = seconds;
-  pending.timer = setTimeout(countdown, pending.remaining - (seconds - 1) * 1000);
+  updateIntro(p, p.last);
 }
-document.addEventListener("visibilitychange", countdown);
 
 function join(id) {
   if (state.me !== null || reverse) return;
@@ -317,23 +400,27 @@ function showChoices() {
     const q = quoteAt(state, id, F);
     const move = (q / s.base - 1) * 100;
     const { longPct } = activity[id];
+    const cardInfo = intros[s.id][index];
     const card = document.createElement("button");
     card.className = "choice";
     card.innerHTML = `
       <span class="card-top">
-        <span class="micro">Instance ${num(id)}</span>
+        <span class="micro">Instance ${num(id)} · ${cardInfo.live ? "Live" : "Pre-open"}</span>
         <span class="move ${colorClass(move)}">${pct(move)}</span>
       </span>
       <span class="snapshot ${colorClass(move)}">
         <strong>${price(q)}</strong>
         ${sparkline(histories[index], scale)}
       </span>
-      ${activityRow(id)}
+      ${cardInfo.live ? `${activityRow(id)}
       <span class="split">
         <span>${longPct}% long</span>
         <span class="balance" aria-hidden="true" style="--long:${longPct}%"></span>
         <span>${100 - longPct}% short</span>
-      </span>
+      </span>` : `<span class="activity">
+        <span><b>${liquidityLabel(cardInfo.seed)}</b> creator seed</span>
+        <span><b>${cardInfo.traders}</b> waiting</span>
+      </span><span class="split">Waiting room open</span>`}
       <span class="enter">Enter instance <b aria-hidden="true">→</b></span>`;
     card.onclick = () => showBriefing(id);
     return card;
@@ -736,7 +823,7 @@ function resetClock() {
 }
 function reset() {
   reverse = held = false;
-  state = worlds[index] = create(state.s);
+  state = worlds[index] = createDemo(state.s);
   hold.classList.remove("down");
   build();
   $("#introTitle").focus({ preventScroll: true });
@@ -834,6 +921,7 @@ play.onclick = () => {
 function switchTo(i) {
   if (i === index) return;
   cancelInvite();
+  bell.pause();
   if (reverse) reset();
   index = i;
   state = worlds[index];
