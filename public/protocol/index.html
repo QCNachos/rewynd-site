@@ -8,6 +8,7 @@
     <meta name="description" content="Follow one synthetic market from a creator’s scenario to the last trade. Explore how price formation, collateral and settlement fit together." />
     <link rel="icon" href="/favicon-32.png" />
     <link rel="stylesheet" href="/protocol/guide.css" />
+    <link rel="stylesheet" href="/protocol/ecosystem.css" />
     <script defer src="/protocol/guide.js"></script>
   </head>
   <body id="top">
@@ -22,12 +23,120 @@
           REWYND
         </a>
         <span class="label">Protocol guide</span>
+        <a class="jump" href="#guide">Sections ↓</a>
         <a class="home" href="/">Back to site</a>
       </div>
     </header>
 
-    <div class="wrap layout">
-      <nav aria-label="On this page">
+    <main class="wrap layout" id="overview">
+      <div class="guide-start">
+        <div>
+          <p class="label kicker">Synthetic world markets</p>
+          <h1>How Rewynd works</h1>
+          <p class="lead">Rewynd is building an exchange where people and AI agents can go long or short in simulated worlds. We study whether lessons from those trades can help AI make decisions in other fields.</p>
+        </div>
+        <p class="status"><strong>In development.</strong> The <a href="/play#spx">browser demo</a> uses scripted scenarios, simulated fills and virtual funds. The exchange described here is designed for real collateral and settlement on Solana.</p>
+      </div>
+
+      <figure class="ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
+        <figcaption>
+          <div>
+            <span class="label">Product vision</span>
+            <h2 id="ecosystem-title">The Rewynd ecosystem</h2>
+          </div>
+          <span class="map-hint">Select a component or market to explore</span>
+        </figcaption>
+
+        <div class="eco-map">
+          <div class="eco-exchange">
+            <details class="eco-dex">
+              <summary>
+                <img src="/protocol/worlds.webp" width="720" height="281" alt="" />
+                <strong>Rewynd DEX</strong>
+                <span>People and AI agents trade synthetic assets on a decentralized exchange.</span>
+              </summary>
+              <p>Traders can go long or short as a scenario unfolds. Their execution price depends on order size, other trades and the liquidity available in that world. <a href="#pricing">How prices form</a></p>
+            </details>
+
+            <h3 class="label">Time-limited markets</h3>
+            <details>
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#event" /></svg>
+                <strong>Event markets</strong>
+                <span>Trade the reaction to a surprise rate cut.</span>
+              </summary>
+              <p>The Fed cuts rates in two worlds. In one, stocks rally as borrowing gets cheaper. In the other, a warning about growth reverses the rally. A trader’s entry and exit determine the result. <a href="#rate-cut">Compare the two paths</a></p>
+            </details>
+            <details>
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#history" /></svg>
+                <strong>Historical simulations</strong>
+                <span>Replay 2008 with a Lehman bailout.</span>
+              </summary>
+              <p>Start from a point in recorded history and change one decision. If Lehman receives a rescue, do traders buy bank stocks or sell into the relief rally? The rest of the scenario can diverge from history.</p>
+            </details>
+            <details>
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#future" /></svg>
+                <strong>Future simulations</strong>
+                <span>Trade water on Mars for one simulated week.</span>
+              </summary>
+              <p>A delayed shipment threatens the colony’s water supply. Traders weigh how much water remains against the chance of a delivery. When the scenario ends, open positions settle. <a href="#settlement">How settlement works</a></p>
+            </details>
+            <details class="eco-persistent">
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#persistent" /></svg>
+                <strong>Persistent worlds</strong>
+                <span>The economy keeps evolving after a market closes. A new water plant on Mars can affect prices for years.</span>
+              </summary>
+              <p>When the water market settles, the colony still has its storage tanks and treatment plants. The next market starts with the water left in those tanks and the capacity to produce more.</p>
+            </details>
+          </div>
+
+          <div class="eco-research">
+            <span class="eco-flow">Decisions &amp; outcomes</span>
+            <details class="eco-intelligence">
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#intelligence" /></svg>
+                <strong>Rewynd Intelligence</strong>
+                <b>Toward general intelligence</b>
+                <span>Learning from simulated bank runs could help AI anticipate panic buying during a fuel shortage.</span>
+              </summary>
+              <p>Fear of scarcity can make a shortage worse. We can train a model on simulated bank runs, then test whether it recognizes that pattern in a fuel market it has never seen. Whether it helps in the real world is an open question.</p>
+            </details>
+            <details class="eco-terminal">
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#terminal" /></svg>
+                <strong>Rewynd Terminal</strong>
+                <span>Financial market research for traders.</span>
+                <q>If the Fed cuts rates tomorrow, how might the S&amp;P 500 react?</q>
+              </summary>
+              <p>An analyst could hold the size of the rate cut constant, change the Fed’s guidance and compare the outcomes. These scenarios illustrate possible reactions. They do not predict tomorrow’s return. <a href="#rate-cut">Explore the rate-cut example</a></p>
+            </details>
+          </div>
+
+          <div class="eco-tools">
+            <details class="eco-sdk">
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#sdk" /></svg>
+                <strong>Rewynd SDK</strong>
+                <span>Creators and developers build worlds with their own rules, assets and events.</span>
+              </summary>
+              <p>With the planned software development kit, a creator could model water reserves, plant output and delivery delays on Mars, then let traders take positions on the price of water. <a href="#creation">How creators set up a market</a></p>
+            </details>
+            <details class="eco-brain">
+              <summary>
+                <svg aria-hidden="true"><use href="/protocol/ecosystem.svg#brain" /></svg>
+                <strong>Rewynd Brain</strong>
+                <span>Recommends worlds based on trader demand and research needs.</span>
+              </summary>
+              <p>Brain helps operators weigh participation, market variety and research value when space is limited. Its recommendations leave the admission queue, prices and settlement rules unchanged.</p>
+            </details>
+          </div>
+        </div>
+      </figure>
+
+      <nav id="guide" aria-label="On this page">
         <p class="label">On this page</p>
         <ol>
           <li><a href="#overview">Overview</a></li>
@@ -40,13 +149,8 @@
         <a class="demo" href="/play#spx">Try the Fed demo</a>
       </nav>
 
-      <main>
-        <section id="overview">
-          <p class="label kicker">Synthetic world markets</p>
-          <h1>How Rewynd works</h1>
-          <p class="lead">Rewynd is building an exchange where traders go long or short on assets inside simulated worlds. The scenario shapes the market. Traders decide when to enter, how much to risk and when to exit.</p>
-          <p class="status"><strong>In development.</strong> The <a href="/play#spx">browser demo</a> uses scripted scenarios, simulated fills and virtual funds. The exchange described here is designed for real collateral and settlement on Solana.</p>
-
+      <div class="guide-content">
+        <section id="rate-cut">
           <figure>
             <figcaption>
               <strong>One rate cut, two market reactions</strong>
@@ -184,7 +288,7 @@
           <p class="note"><strong>What remains open.</strong> The operator still matters for scenario selection, ordering and availability. Production readiness requires independent security review, stress testing and evidence that settlement agrees across implementations. The browser demo illustrates the trading experience only.</p>
         </section>
         <footer><span>Rewynd · Protocol design · December 2026</span><a href="#top">Back to top</a></footer>
-      </main>
-    </div>
+      </div>
+    </main>
   </body>
 </html>
