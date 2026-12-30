@@ -1,82 +1,50 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import { getSupabase } from "@/lib/supabase";
 import { validateWaitlist } from "@/lib/validations";
-
-const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW = "1 hour";
-
-async function getClientIp(): Promise<string> {
-  const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip") ||
-    "unknown"
-  );
-}
+import { getClientIp } from "@/lib/clientIp";
+import { mapSubmitResult, SAVE_FAILED } from "@/lib/formResult.mjs";
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const body = await request.json();
-    const result = validateWaitlist(body);
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 
-    if (!result.valid) {
-      return NextResponse.json({ error: result.error }, { status: 400 });
-    }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 
+  const result = validateWaitlist(body as Record<string, unknown>);
+  if (!result.valid) {
+    return NextResponse.json({ error: result.error }, { status: 400 });
+  }
+
+  try {
     const supabase = getSupabase();
     const ip = await getClientIp();
-
-    const { data: allowed } = await supabase.rpc("check_rate_limit", {
-      p_table: "site_waitlist_signups",
+    const { data, error } = await supabase.rpc("submit_site_waitlist", {
+      p_name: result.data.name,
+      p_email: result.data.email,
+      p_role: result.data.role,
+      p_company: result.data.company || null,
+      p_notes: result.data.notes || null,
+      p_source: "rewynd.tech",
       p_ip: ip,
-      p_max: RATE_LIMIT_MAX,
-      p_window: RATE_LIMIT_WINDOW,
-    });
-
-    if (!allowed) {
-      return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        { status: 429 }
-      );
-    }
-
-    const { data: existing } = await supabase
-      .from("site_waitlist_signups")
-      .select("id")
-      .eq("email", result.data.email)
-      .single();
-
-    if (existing) {
-      return NextResponse.json(
-        { error: "This email is already on the waitlist" },
-        { status: 409 }
-      );
-    }
-
-    const { error } = await supabase.from("site_waitlist_signups").insert({
-      name: result.data.name,
-      email: result.data.email,
-      role: result.data.role,
-      company: result.data.company || null,
-      notes: result.data.notes || null,
-      source: "rewynd.tech",
-      ip_address: ip,
     });
 
     if (error) {
-      console.error("Supabase waitlist error:", error);
-      return NextResponse.json(
-        { error: "Failed to save. Please try again." },
-        { status: 500 }
+      console.error(
+        "Waitlist save failed:",
+        error.code || "rpc_error",
+        error.message || "no_message"
       );
     }
 
-    return NextResponse.json({ success: true });
+    const mapped = mapSubmitResult(data, error);
+    return NextResponse.json(mapped.body, { status: mapped.status });
   } catch {
-    return NextResponse.json(
-      { error: "Invalid request" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: SAVE_FAILED }, { status: 503 });
   }
 }
